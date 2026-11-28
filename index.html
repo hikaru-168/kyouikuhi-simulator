@@ -1,741 +1,654 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#fdfcfb">
-<meta name="referrer" content="no-referrer">
-<title>教育費シミュレーター｜お子さんの進学、いくらかかる？</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<title>教育費シミュレーター｜子どもの進学、いくらかかる？</title>
+<meta name="description" content="子どもの年齢と進路を選ぶだけで、これからかかる教育費と毎月の準備額がわかる無料ツール。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-  /* HIKARU NOTE のデザインに合わせたプレゼントツール共通スタイル（2026-11-11）
-     生成りの白とベージュの帯で区切る・横線と枠線は使わない・差し色はセージ1色・英字と数字は Poppins */
-  :root{
-    --bg:#fdfcfb;          /* ページの地（生成りの白） */
-    --band:#f4f1ed;        /* 帯・カード（一段深いベージュ） */
-    --stone:#e9e5df;       /* 入力欄・未選択ボタンの下地 */
-    --ink:#1c1c1c;
-    --sub:#77726c;
-    --sage:#81b4ad;
-    --sage-ink:#5f9790;
-    --sage-soft:#e7f0ee;
-    --sage-deep:#4a7d76;
-    --terra:#b86b5b;
-    --terra-soft:#f6ebe7;
-    /* 計算コード内で使っている旧名（中身は新しい色） */
-    --text:var(--ink);
-    --muted:var(--sub);
-    --sage-pale:var(--sage-soft);
-    --beige:var(--band);
-    --gray-bar:#cfc9c0;
-    --gothic:"Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,Meiryo,sans-serif;
-    --latin:"Poppins","Zen Kaku Gothic New",sans-serif;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  html{-webkit-text-size-adjust:100%;}
-  body{
-    font-family:var(--gothic);
-    font-weight:400;
-    background:var(--bg);
-    color:var(--ink);
-    line-height:1.9;
-    letter-spacing:.02em;
-    word-break:auto-phrase;
-    overflow-x:hidden;
-  }
-  b,strong{font-weight:700;}
-  .wrap{
-    max-width:520px;margin:0 auto;
-    padding-left:max(20px,env(safe-area-inset-left,0px));
-    padding-right:max(20px,env(safe-area-inset-right,0px));
-    padding-bottom:0;
-  }
-  /* ---------- header ---------- */
-  header{
-    max-width:520px;
-    margin:0 auto;
-    padding:56px max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));
-  }
-  .en-label,.sec-label{
-    font-family:var(--latin);
-    font-size:11px;
-    font-weight:500;
-    letter-spacing:.22em;
-    color:var(--sage-ink);
-    text-transform:uppercase;
-  }
-  header h1{
-    font-size:26px;
-    font-weight:500;
-    line-height:1.5;
-    letter-spacing:.05em;
-    color:var(--ink);
-    margin-top:14px;
-  }
-  header .sub{
-    font-size:14px;
-    color:var(--sub);
-    margin-top:12px;
-    line-height:1.8;
-    letter-spacing:.04em;
-  }
-  header .rule{display:none;}
-  /* ---------- sections（帯は画面の端まで塗る） ---------- */
-  section{padding:48px 0;}
-  section.band{
-    background:var(--band);
-    box-shadow:0 0 0 100vmax var(--band);
-    clip-path:inset(0 -100vmax);
-  }
-  h2{
-    font-size:17px;
-    font-weight:500;
-    line-height:1.6;
-    letter-spacing:.04em;
-    color:var(--ink);
-    margin-top:10px;
-    margin-bottom:20px;
-  }
-  .lead{font-size:14px;line-height:2;}
-  .lead.sm{font-size:12.5px;}
-  .lead b,.lead strong{color:var(--ink);}
-  .note{font-size:10.5px;color:var(--sub);margin-top:16px;line-height:1.85;}
-  /* ---------- inputs（枠線なし・塗りの面） ---------- */
-  .field{margin-top:26px;}
-  .field label{
-    display:block;
-    font-size:13px;
-    font-weight:500;
-    letter-spacing:.04em;
-    color:var(--ink);
-    line-height:1.7;
-  }
-  .field .hint{
-    display:block;
-    font-size:11px;
-    color:var(--sub);
-    margin-top:4px;
-    line-height:1.8;
-  }
-  .inputrow{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    border-radius:14px;
-    margin-top:10px;
-    padding:10px 18px;
-    background:var(--bg);
-    box-shadow:inset 0 0 0 1.5px transparent;
-    transition:box-shadow .15s;
-  }
-  section:not(.band) .inputrow{background:var(--band);}
-  .inputrow input{
-    flex:1;
-    min-width:0;
-    font-size:22px;
-    font-weight:400;
-    font-family:var(--latin);
-    letter-spacing:.04em;
-    border:none;
-    outline:none;
-    text-align:right;
-    color:var(--ink);
-    background:transparent;
-    -moz-appearance:textfield;
-  }
-  .inputrow input::placeholder{color:#bdb7ae;}
-  .inputrow input::-webkit-outer-spin-button,
-  .inputrow input::-webkit-inner-spin-button{-webkit-appearance:none;}
-  .inputrow:focus-within{box-shadow:inset 0 0 0 1.5px var(--sage);}
-  .inputrow .unit{font-size:12px;color:var(--sub);white-space:nowrap;letter-spacing:.04em;}
-  /* ---------- 選択ボタン（丸いチップ） ---------- */
-  .seg,.rate-seg{display:flex;gap:8px;margin-top:10px;}
-  .rate-seg{margin-top:0;margin-bottom:18px;}
-  .seg.col{flex-direction:column;}
-  .seg button,.rate-seg button{
-    flex:1;
-    min-height:46px;
-    padding:10px 8px;
-    font-size:13px;
-    font-weight:400;
-    font-family:var(--gothic);
-    letter-spacing:.04em;
-    line-height:1.5;
-    border:none;
-    background:var(--bg);
-    border-radius:9999px;
-    color:var(--ink);
-    cursor:pointer;
-    transition:background-color .15s,color .15s;
-    -webkit-tap-highlight-color:transparent;
-  }
-  section:not(.band) .seg button,section:not(.band) .rate-seg button{background:var(--band);}
-  .seg button.active,.rate-seg button.active,
-  section:not(.band) .seg button.active,section:not(.band) .rate-seg button.active{
-    background:var(--sage-deep);
-    color:#fff;
-    font-weight:500;
-  }
-  /* ---------- 計算ボタン（黒い丸型） ---------- */
-  .btn{
-    display:block;
-    width:100%;
-    min-height:56px;
-    padding:14px 22px;
-    margin-top:34px;
-    font-size:15px;
-    font-weight:500;
-    font-family:var(--gothic);
-    letter-spacing:.2em;
-    text-indent:.2em;
-    color:#fff;
-    background:var(--sage-deep);
-    border:none;
-    border-radius:9999px;
-    cursor:pointer;
-    position:relative;
-    padding-inline:58px;
-    box-shadow:0 6px 18px rgba(74,125,118,.28);
-    transition:transform .15s,box-shadow .15s,background-color .15s;
-    -webkit-tap-highlight-color:transparent;
-  }
-  /* ブログのボタンと同じ：右端に白い丸の矢印 */
-  .btn::after{content:"";position:absolute;right:10px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a7d76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat;}
-  .btn:active{transform:translateY(2px);box-shadow:0 2px 6px rgba(74,125,118,.25);background-color:#3f6c66;}
-  @media (hover:hover){.btn:hover{background-color:#3f6c66;}}
-  /* ---------- 積み上げバー ---------- */
-  .stack-label{font-size:12px;margin-top:16px;color:var(--sub);letter-spacing:.04em;}
-  .stack{
-    display:flex;
-    height:36px;
-    border-radius:10px;
-    overflow:hidden;
-    margin-top:8px;
-  }
-  .stack div{
-    display:flex;align-items:center;justify-content:center;
-    color:#fff;font-size:11px;font-weight:500;
-    white-space:nowrap;overflow:hidden;
-    letter-spacing:.02em;
-  }
-  .stack .seg-rodo{background:#a9c7c1;}
-  .stack .seg-nenkin{background:var(--sage-ink);}
-  .stack .seg-fusoku{background:var(--terra);}
-  .stack .seg-seikatsu{background:var(--gray-bar);color:var(--ink);}
-  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:11px;color:var(--sub);}
-  .legend span::before{
-    content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;
-  }
-  .legend .l-rodo::before{background:#a9c7c1;}
-  .legend .l-nenkin::before{background:var(--sage-ink);}
-  .legend .l-fusoku::before{background:var(--terra);}
-  /* ---------- 必要総額 ---------- */
-  .total-area{text-align:center;}
-  .total-area .label{
-    font-size:14px;
-    font-weight:500;
-    letter-spacing:.04em;
-    color:var(--ink);
-    margin-top:12px;
-  }
-  .total-area .big{
-    font-family:var(--latin);
-    font-size:56px;
-    font-weight:300;
-    letter-spacing:.01em;
-    color:var(--ink);
-    line-height:1.3;
-    margin-top:10px;
-  }
-  .total-area .big small{font-family:var(--gothic);font-size:16px;font-weight:400;letter-spacing:.06em;margin-left:6px;}
-  .total-area .formula{font-size:12px;color:var(--sub);margin-top:6px;}
-  .total-area .infl{
-    font-size:12.5px;
-    color:var(--ink);
-    background:var(--bg);
-    border-radius:16px;
-    padding:14px 18px;
-    margin-top:20px;
-    line-height:1.9;
-    text-align:left;
-  }
-  /* ---------- 毎月の積立額 ---------- */
-  .save-row{margin-top:20px;}
-  .save-row .save-name{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:.04em;}
-  .save-row .save-name .tag{
-    font-size:10.5px;color:var(--terra);
-    background:var(--terra-soft);
-    border-radius:9999px;padding:2px 10px;margin-left:8px;
-    letter-spacing:.06em;vertical-align:1px;
-    font-weight:500;
-  }
-  .save-bar-area{margin-top:8px;}
-  .save-bar{
-    height:34px;border-radius:9999px;
-    display:flex;align-items:center;justify-content:flex-end;
-    color:#fff;font-family:var(--latin);font-size:12.5px;font-weight:500;padding-right:14px;
-    min-width:104px;
-    letter-spacing:.02em;
-  }
-  .save-bar.b0{background:var(--gray-bar);color:var(--ink);}
-  .save-bar.b3{background:var(--sage);}
-  .save-bar.b5{background:var(--sage-deep);}
-  .save-diff{
-    font-size:12.5px;
-    background:var(--band);
-    border-radius:16px;
-    padding:16px 18px;
-    margin-top:24px;
-    line-height:1.95;
-  }
-  .band .save-diff{background:var(--bg);}
-  .save-diff b{color:var(--ink);}
-  .save-diff + .save-diff{margin-top:12px;}
-  /* ---------- 対策（カード） ---------- */
-  .rescue-item{
-    background:var(--band);
-    border-radius:16px;
-    padding:18px;
-    margin-top:14px;
-  }
-  .band .rescue-item{background:var(--bg);}
-  .rescue-item .r-title{font-size:14px;font-weight:500;color:var(--ink);letter-spacing:.04em;line-height:1.7;}
-  .rescue-item .r-title .num{
-    display:inline-block;
-    width:24px;height:24px;line-height:24px;
-    text-align:center;
-    background:var(--sage-soft);
-    color:var(--sage-ink);
-    border-radius:50%;
-    font-family:var(--latin);
-    font-size:12px;margin-right:10px;
-    font-weight:500;
-    vertical-align:1px;
-  }
-  .rescue-item .r-body{font-size:12.5px;margin-top:8px;line-height:1.95;}
-  .rescue-item .r-body b{color:var(--terra);}
-  /* ---------- グラフ ---------- */
-  #chart{width:100%;height:auto;display:block;}
-  /* ---------- 吹き出し ---------- */
-  .talk{display:flex;gap:12px;align-items:flex-start;}
-  .talk img{
-    width:56px;height:56px;border-radius:50%;flex-shrink:0;object-fit:cover;background:var(--stone);
-  }
-  .bubble{
-    flex:1;min-width:0;
-    background:var(--band);
-    border-radius:16px 16px 16px 4px;
-    padding:14px 14px 14px 16px;
-    font-size:12.5px;
-    line-height:2;
-  }
-  .band .bubble{background:var(--bg);}
-  /* ---------- Instagramへのリンク（線の丸ボタン） ---------- */
-  .cta{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    min-height:56px;
-    padding:12px 22px;
-    margin-top:28px;
-    font-size:14px;
-    font-weight:500;
-    letter-spacing:.06em;
-    color:var(--ink);
-    background:transparent;
-    box-shadow:inset 0 0 0 1px var(--ink);
-    border-radius:9999px;
-    text-decoration:none;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .cta::after{
-    content:"";width:16px;height:16px;margin-left:10px;flex:none;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1c1c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat;
-  }
-  .cta:active{background:var(--ink);color:#fff;}
-  /* ---------- 2パターン入力・タブ ---------- */
-  .pattern-inputs{display:flex;flex-direction:column;gap:12px;margin-top:10px;}
-  .pattern-label-badge{font-family:var(--latin);font-size:11px;font-weight:500;letter-spacing:.18em;color:var(--sage-ink);margin-bottom:2px;}
-  .tab-header{
-    display:flex;gap:4px;
-    margin:28px 0 0;
-    padding:4px;
-    background:var(--band);
-    border-radius:9999px;
-  }
-  .tab-btn{
-    flex:1;min-height:44px;padding:8px 4px;
-    font-size:13px;font-weight:500;font-family:var(--gothic);letter-spacing:.06em;
-    border:none;background:transparent;border-radius:9999px;
-    color:var(--sub);cursor:pointer;transition:background-color .15s,color .15s;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .tab-btn.active{background:var(--ink);color:#fff;}
-  /* ---------- 注意事項 ---------- */
-  .foot{
-    margin-top:0;
-    padding:44px 0 56px;
-    font-size:11px;
-    color:var(--sub);
-    line-height:1.95;
-  }
-  .foot h3{
-    font-size:12px;
-    font-weight:500;
-    letter-spacing:.12em;
-    color:var(--ink);
-    margin-bottom:10px;
-  }
-  .foot .credit{
-    margin-top:22px;
-    color:var(--ink);
-    letter-spacing:.04em;
-    text-align:center;
-  }
 
-  /* ---------- 図解・アイコン（2026-11-11 追加） ---------- */
-  svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none;}
-  /* ヘッダーのロードマップ */
-  .road{position:relative;display:flex;justify-content:space-between;margin-top:30px;}
-  .road::before{content:"";position:absolute;left:22px;right:22px;top:22px;height:2px;background:var(--sage-soft);}
-  .road .mile{position:relative;display:flex;flex-direction:column;align-items:center;width:52px;text-align:center;}
-  .road .ic{width:44px;height:44px;border-radius:50%;background:var(--band);color:var(--sage-ink);display:grid;place-items:center;}
-  .road .mile.goal .ic{background:var(--sage-deep);color:#fff;}
-  .road .ic svg.i{width:22px;height:22px;}
-  .road .nm{font-size:11px;color:var(--ink);margin-top:6px;line-height:1.4;white-space:nowrap;}
-  .road .ag{font-family:var(--latin);font-size:10px;color:var(--sub);letter-spacing:.04em;line-height:1.4;}
-  .phase{display:flex;gap:4px;margin-top:14px;font-size:11px;line-height:1.5;}
-  .phase span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 4px;border-radius:9999px;}
-  .phase .save{background:var(--sage-soft);color:var(--sage-ink);}
-  .phase .use{background:var(--terra-soft);color:var(--terra);}
-  .phase svg.i{width:16px;height:16px;}
-  /* 3ステップの流れ */
-  .flow{display:flex;align-items:flex-start;justify-content:space-between;margin-top:26px;}
-  .flow .st{flex:1;text-align:center;font-size:12px;line-height:1.5;}
-  .flow .st b{display:block;font-family:var(--latin);font-size:10px;font-weight:500;letter-spacing:.18em;color:var(--sage-ink);margin-bottom:2px;}
-  .flow .ic{width:56px;height:56px;border-radius:50%;background:var(--band);color:var(--sage-ink);display:grid;place-items:center;margin:0 auto 8px;}
-  .band .flow .ic{background:var(--bg);}
-  .flow .ic svg.i{width:26px;height:26px;}
-  .flow .ar{color:#c5bfb6;padding-top:16px;}
-  .flow .ar svg.i{width:18px;height:18px;}
-  .safe{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--sub);margin-top:26px;line-height:1.6;}
-  .safe svg.i{width:18px;height:18px;color:var(--sage-ink);}
-  /* ラベル横のアイコン */
-  .field label .li{width:20px;height:20px;vertical-align:-5px;margin-right:6px;color:var(--sage-ink);}
-  /* 小さなチップの図 */
-  .chips{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
-  .chip{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 14px;font-size:12.5px;line-height:1.6;}
-  section:not(.band) .chip{background:var(--band);}
-  .chip svg.i{width:20px;height:20px;}
-  .chip.down svg.i{color:var(--sage-ink);}
-  .chip.up svg.i{color:var(--terra);}
-  .chip b{font-weight:700;}
-  /* たたむ注記 */
-  details.more{margin-top:14px;}
-  details.more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sage-ink);letter-spacing:.04em;}
-  details.more summary::-webkit-details-marker{display:none;}
-  details.more summary::after{content:"＋";font-size:11px;}
-  details.more[open] summary::after{content:"－";}
-  details.more .note{margin-top:8px;}
-  /* 大きな数字のカード */
-  .kv{display:flex;align-items:center;gap:14px;}
-  .kv .k-ic{width:48px;height:48px;border-radius:50%;background:var(--bg);color:var(--sage-ink);display:grid;place-items:center;flex:none;}
-  .kv .k{display:block;font-size:12px;line-height:1.6;}
-  .kv .v{display:block;font-size:13px;line-height:1.4;margin-top:2px;}
-  .kv .v b{font-family:var(--latin);font-size:26px;font-weight:400;color:var(--sage-deep);margin:0 2px;}
-  .kv .s{display:block;font-size:10.5px;color:var(--sub);line-height:1.6;margin-top:2px;}
-  /* 置き場所の図（教育費） */
-  .split{display:flex;gap:10px;margin-top:18px;}
-  .split .sp{flex:1;border-radius:16px;padding:18px 10px 16px;text-align:center;line-height:1.6;}
-  .split .sp .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;}
-  .split .sp .ic svg.i{width:24px;height:24px;}
-  .split .sp .t{display:block;font-size:12px;color:var(--sub);}
-  .split .sp .v{display:block;font-size:17px;font-weight:500;color:var(--ink);margin-top:2px;}
-  .split .cash{background:var(--bg);}
-  .split .cash .ic{background:var(--band);color:var(--ink);}
-  .split .inv{background:var(--sage-soft);}
-  .split .inv .ic{background:var(--bg);color:var(--sage-ink);}
-  .split-arrow{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);margin-top:10px;padding:0 6px;}
-  /* 打つ手のカード（アイコン付き） */
-  .rescue-item{display:flex;gap:14px;align-items:flex-start;}
-  .rescue-item .r-ic{width:44px;height:44px;border-radius:50%;background:var(--sage-soft);color:var(--sage-ink);display:grid;place-items:center;flex:none;}
-  .rescue-item .r-ic svg.i{width:22px;height:22px;}
-  .rescue-item .r-main{flex:1;min-width:0;}
-  .rescue-item .r-title{font-size:13.5px;}
-  .rescue-item .r-body{margin-top:4px;color:var(--sub);}
-  .rescue-item .r-num{display:block;font-family:var(--latin);font-size:22px;font-weight:400;color:var(--terra);line-height:1.4;margin-top:2px;letter-spacing:.01em;}
-  .rescue-item .r-num small{display:inline-block;white-space:nowrap;font-family:var(--gothic);font-size:12px;color:var(--ink);margin-left:4px;font-weight:400;}
-  /* グラフの凡例 */
-  .chart-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:11px;color:var(--sub);}
-  .chart-legend span{display:inline-flex;align-items:center;gap:6px;}
-  .chart-legend i{display:inline-block;width:20px;height:0;border-top:2.5px solid var(--sage-deep);}
-  .chart-legend i.p{border-top:1.5px dashed #bdb7ae;}
-  .chart-legend i.t{border-top:1.5px dashed var(--terra);}
-  .hidden{display:none;}
+/* レイアウト：真ん中にアバター → 無料ツール3枚 → ひかるについて → めんだこさんの説明 → よくある質問 → 中央CTA。明るい単一テーマ */
+:root{
+  color-scheme:light;
+  --bg:#f8f8f7; --ink:#0d0d0d; --sub:#6e6e73; --line:#e5e5e3; --white:#ffffff;
+  --glass:rgba(244,244,242,.72);
+  --lav:#b8a4ee; --green:#74c95a; --yellow:#ffc94a; --teal:#2ec4a6; --mint:#6fd39a; --coral:#ff8a65;
+  --jp:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --en:"Inter","Zen Kaku Gothic New",system-ui,sans-serif;
+  --r-xl:40px; --r-lg:24px;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--jp);font-size:15px;line-height:1.8;letter-spacing:.02em;word-break:auto-phrase;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border-radius:99px;font:inherit;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#2b2b2b}
+.btn.ghost{background:var(--white);color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.room:focus-visible,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
-  /* ---------- モーション（ブログと同じ動き。html.motion のときだけ・計算には関係なし） ---------- */
-  :root{--ease:cubic-bezier(.2,.7,.2,1);}
-  @keyframes fade-up{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:none;}}
-  @keyframes pop{0%{transform:scale(.4);}70%{transform:scale(1.12);}100%{transform:scale(1);}}
-  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(129,180,173,.55);}100%{box-shadow:0 0 0 14px rgba(129,180,173,0);}}
-  @keyframes line-grow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
-  @keyframes wipe{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0 0 0 0);}}
-  @keyframes nudge{0%,60%,100%{transform:none;}30%{transform:translateX(4px);}}
-  .motion .btn::after{animation:nudge 1.8s ease-in-out infinite;}
-  /* ヘッダー：ふわっと順番に。道のりは線が伸びて、アイコンがぽんっと出る */
-  .motion header > *{animation:fade-up .9s var(--ease) both;}
-  .motion header > :nth-child(2){animation-delay:.15s;}
-  .motion header > :nth-child(3){animation-delay:.3s;}
-  .motion header > :nth-child(n+4){animation-delay:.45s;}
-  .motion .road::before{transform-origin:left center;animation:line-grow 1.2s var(--ease) .6s both;}
-  .motion .road .ic{animation:pop .55s var(--ease) both;}
-  .motion .road .mile:nth-child(1) .ic{animation-delay:.6s;}
-  .motion .road .mile:nth-child(2) .ic{animation-delay:.8s;}
-  .motion .road .mile:nth-child(3) .ic{animation-delay:1s;}
-  .motion .road .mile:nth-child(4) .ic{animation-delay:1.2s;}
-  .motion .road .mile:nth-child(5) .ic{animation-delay:1.4s;}
-  .motion .road .mile.goal .ic{animation:pop .55s var(--ease) both,ring 1s ease-out 2s 2;}
-  .motion .road .mile:nth-child(3).goal .ic{animation-delay:1s,1.8s;}
-  .motion .road .mile:nth-child(5).goal .ic{animation-delay:1.4s,2.2s;}
-  /* 基本：スクロールで下から出てくる */
-  .motion .rv{opacity:0;transform:translateY(36px);transition:opacity .8s var(--ease),transform .8s var(--ease);}
-  .motion .rv.in{opacity:1;transform:none;}
-  /* まとまり（カード）は1つずつ順番に */
-  .motion .stagger.rv{opacity:1;transform:none;}
-  .motion .stagger > *{opacity:0;transform:translateY(30px) scale(.94);transition:opacity .7s var(--ease),transform .7s var(--ease);}
-  .motion .stagger.in > *{opacity:1;transform:none;}
-  .motion .stagger.in > :nth-child(2){transition-delay:.14s;}
-  .motion .stagger.in > :nth-child(3){transition-delay:.28s;}
-  .motion .stagger.in > :nth-child(4){transition-delay:.42s;}
-  .motion .stagger.in > :nth-child(n+5){transition-delay:.56s;}
-  /* 3ステップの図：アイコンが順にぽんっと */
-  .motion .flow.in .st .ic{animation:pop .55s var(--ease) both;}
-  .motion .flow.in .st:nth-child(1) .ic{animation-delay:.2s;}
-  .motion .flow.in .st:nth-child(3) .ic{animation-delay:.45s;}
-  .motion .flow.in .st:nth-child(5) .ic{animation-delay:.7s;}
-  /* 結果：バーは左から伸びる、グラフは左から描かれる、合計は光る */
-  .motion .rv.in .save-bar,.motion .rv.in .stack > div{animation:wipe 1s var(--ease) .25s both;}
-  .motion #chart.in{animation:wipe 1.6s var(--ease) .2s both;}
-  .motion .total-area.in .big{animation:pop .7s var(--ease) both;}
-  /* ひかるの吹き出しはぽんっと */
-  .motion .talk.rv{transform:none;}
-  .motion .talk .bubble{transform:scale(.6);transform-origin:left center;opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1) .25s,opacity .3s ease .25s;}
-  .motion .talk.in .bubble{transform:none;opacity:1;}
+/* ナビ：上では素のバー、スクロールすると浮いたガラスの帯に */
+.nav{position:fixed;z-index:20;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.nav-in{pointer-events:auto;width:100%;max-width:1080px;display:flex;align-items:center;gap:20px;padding:8px 8px 8px 18px;border-radius:99px;transition:max-width .5s cubic-bezier(.2,.7,.2,1),background .4s,box-shadow .4s}
+.nav.float .nav-in{max-width:780px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.06)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.logo svg{width:26px;height:auto}
+.nav-links{display:flex;gap:22px;margin:0 auto;font-size:13.5px}
+.nav-links a{text-decoration:none;color:var(--ink);opacity:.8}
+.nav-links a:hover{opacity:1}
+.nav .btn{height:38px;padding:0 16px;font-size:13px}
+@media (max-width:720px){.nav-links{display:none}.nav-in{justify-content:space-between}}
+
+/* ヒーロー */
+.hero{padding-top:calc(env(safe-area-inset-top,0px) + 120px);padding-bottom:24px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 8px 6px 14px;border-radius:99px;background:var(--white);border:1px solid var(--line);text-decoration:none}
+.pill i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--bg);font-family:var(--en);font-size:11px}
+.avatar{width:120px;margin:0 auto 18px;cursor:pointer}
+.avatar svg{display:block;width:100%;height:auto}
+.hero h1{font-size:clamp(34px,6.4vw,64px);line-height:1.22}
+.hero .lead{margin:18px auto 0;max-width:30em;font-size:clamp(17px,2.2vw,22px);line-height:1.6;color:var(--sub)}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:30px}
+
+/* 大きいカラーパネル＋中に白いアプリ画面 */
+.stage{margin-top:56px;border-radius:var(--r-xl);padding:clamp(18px,5vw,56px);background:radial-gradient(120% 90% at 20% 0%,#efe9ff 0%,#cdbcf6 45%,#a993ea 100%);transition:background .6s}
+.app{max-width:860px;margin:0 auto;background:var(--white);border-radius:var(--r-lg);box-shadow:0 30px 60px rgba(60,40,120,.18);display:grid;grid-template-columns:220px minmax(0,1fr);overflow:hidden;text-align:left}
+.side{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dots3{display:flex;gap:6px;padding:4px 6px 12px}
+.dots3 i{width:10px;height:10px;border-radius:50%;background:#e2e2e0}
+.room{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:100%}
+.room svg{width:34px;height:auto;flex:none}
+.room b{display:block;font-weight:500;font-size:13.5px;line-height:1.4}
+.room span{display:block;font-size:11.5px;color:var(--sub);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room>div{min-width:0}
+.room[aria-pressed="true"]{background:#f1f1ef}
+.chat{display:flex;flex-direction:column;min-width:0;min-height:360px}
+.chat-h{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:500}
+.chat-h svg{width:20px;height:auto}
+.msgs{flex:1;padding:18px;display:flex;flex-direction:column;gap:10px}
+.when{text-align:center;font-family:var(--en);font-size:11px;color:var(--sub)}
+.msg{max-width:min(420px,88%);padding:10px 14px;border-radius:18px;font-size:13.5px;line-height:1.7;background:#f1f1ef;animation:msg .5s cubic-bezier(.2,.7,.2,1) both}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff}
+.msg:nth-child(3){animation-delay:.35s}.msg:nth-child(4){animation-delay:.7s}
+@keyframes msg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.composer{margin:0 14px 14px;height:44px;border-radius:99px;background:#f4f4f2;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:13px;color:var(--sub)}
+.composer i{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.composer i svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.2}
+@media (max-width:720px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}
+  .dots3{display:none}
+  .room{flex-direction:column;gap:4px;width:auto;flex:1 0 auto;padding:8px 6px;text-align:center}
+  .side{gap:2px}
+  .room span{display:none}
+  .room b{font-size:11.5px;white-space:nowrap}
+  .chat{min-height:330px}
+}
+
+/* なかま（キャラが並ぶ帯） */
+.crew{padding-block:120px 40px}
+.crew-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.crew h2{font-size:clamp(30px,4.6vw,48px);line-height:1.25}
+.crew-head p{font-size:16px;color:var(--ink);line-height:1.9}
+.crew-head p+p{margin-top:12px}
+.lineup{display:flex;flex-wrap:wrap;gap:clamp(10px,2.4vw,28px);align-items:flex-end;margin-top:56px}
+.mate{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;font:inherit;cursor:pointer;color:var(--ink)}
+.mate svg{display:block;height:auto;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.mate:hover svg{transform:translateY(-8px) rotate(-3deg)}
+.mate span{font-size:12px;color:var(--sub)}
+@media (max-width:720px){.crew-head{grid-template-columns:1fr}.crew{padding-block:88px 32px}}
+
+/* 機能カード（左右交互） */
+.feats{display:flex;flex-direction:column;gap:28px;padding-block:60px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;align-items:center}
+.feat.rev{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.feat.rev .ftext{order:2}
+.ftext h3{font-size:clamp(22px,2.6vw,28px);line-height:1.4}
+.ftext p{margin-top:12px;color:var(--sub);font-size:14.5px;line-height:1.9}
+.ftext .btn{margin-top:20px}
+.panel{position:relative;border-radius:var(--r-xl);min-height:340px;padding:40px clamp(18px,4vw,48px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.panel.coral{background:radial-gradient(110% 100% at 0% 0%,#ffd9cc 0%,#ffa486 50%,#ff8159 100%)}
+.panel.green{background:radial-gradient(110% 100% at 100% 0%,#e3f6da 0%,#a8e08f 50%,#6fc455 100%)}
+.panel.yellow{background:radial-gradient(110% 100% at 0% 100%,#fff4cf 0%,#ffdb7a 55%,#ffc43a 100%)}
+.card{width:min(360px,100%);background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:22px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.08)}
+.card small{display:block;font-size:11.5px;color:var(--sub);padding:2px 6px 8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:14px}
+.row+.row{margin-top:2px}
+.row.on{background:rgba(0,0,0,.04)}
+.ck{width:20px;height:20px;border-radius:50%;border:1.5px solid #cfcfcd;flex:none;display:grid;place-items:center}
+.ck.done{background:#4a7d76;border-color:#4a7d76}
+.ck.done::after{content:"";width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row b{font-weight:500;font-size:13.5px;line-height:1.45;display:block}
+.row span{font-size:11.5px;color:var(--sub);display:block}
+.big{font-family:var(--en);font-weight:600;font-size:34px;letter-spacing:-.02em;line-height:1.1;padding:4px 6px}
+.big em{font-style:normal;font-size:15px;font-family:var(--jp);font-weight:500;margin-left:4px}
+.bar{height:8px;border-radius:99px;background:rgba(0,0,0,.07);margin:12px 6px 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:68%;border-radius:99px;background:#4fae3a}
+.float-m{position:absolute;width:76px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.12));animation:bob 4s ease-in-out infinite}
+.float-m svg{display:block;width:100%;height:auto}
+.cursor{position:absolute;width:26px;height:26px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.reel{display:flex;gap:12px}
+.reel div{width:96px;aspect-ratio:9/16;border-radius:16px;background:rgba(255,255,255,.85);box-shadow:0 12px 30px rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:11px;line-height:1.5;font-weight:500}
+.reel div:nth-child(2){transform:translateY(-14px)}
+@media (max-width:820px){.feat,.feat.rev{grid-template-columns:1fr;gap:18px}.feat.rev .ftext{order:0}.panel{min-height:280px;padding-top:76px}.float-m{width:56px;top:12px!important;bottom:auto!important;left:auto!important;right:18px!important}}
+@media (max-width:520px){.pill .wide{display:none}}
+
+/* 最後の呼びかけ */
+.end{text-align:center;padding-block:100px 120px}
+.end .avatar{margin-top:0}
+.end h2{font-size:clamp(28px,4.4vw,44px);line-height:1.3}
+.end p{margin-top:14px;color:var(--sub)}
+.end .ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;font-size:12px;color:var(--sub)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.note{font-size:11.5px;color:var(--sub);margin-top:6px}
+
+.mochi .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.hop .body{transform-box:fill-box;transform-origin:50% 100%;animation:hop .55s ease-out}
+@keyframes hop{0%,100%{transform:none}25%{transform:scale(1.08,.9)}55%{transform:translateY(-16%) scale(.96,1.05)}}
+.idle{animation:bob 4.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.mochi .eyes,.idle,.float-m,.msg,.hop .body{animation:none!important}.nav-in{transition:none}}
+
+/* お悩みから選ぶ：3枚のカード */
+.sec{padding-block:96px 24px}
+.sec-head{text-align:center;max-width:36em;margin:0 auto}
+.sec-head h2{font-size:clamp(28px,4.2vw,44px);line-height:1.3}
+.sec-head p{margin-top:12px;color:var(--sub);font-size:15px}
+.eyebrow{display:block;font-family:var(--en);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);margin-bottom:10px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+.pick{display:flex;flex-direction:column;background:var(--white);border-radius:32px;overflow:hidden;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.pick:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.pick:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pick .panel{border-radius:0;min-height:210px;padding:28px 22px}
+.pick .card{width:100%;padding:12px}
+.pick .row{padding:7px 6px}
+.pick .float-m{width:58px}
+.pbody{padding:22px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.worry{font-size:13px;color:var(--sub)}
+.pbody h3{font-size:20px;line-height:1.45}
+.pbody p{font-size:13.5px;color:var(--sub);line-height:1.8}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.meta span{font-size:11.5px;padding:3px 10px;border-radius:99px;background:#f1f1ef;color:var(--ink)}
+.go{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.go i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--en);font-size:13px;transition:transform .3s}
+.pick:hover .go i{transform:translateX(4px)}
+@media (max-width:900px){.picks{grid-template-columns:1fr}.pick .panel{min-height:190px;padding-top:28px}.pick .float-m{top:12px!important;right:16px!important}}
+
+/* 3ステップ（今は未使用） */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px;counter-reset:s}
+.step{background:var(--white);border:1px solid var(--line);border-radius:28px;padding:26px 24px}
+.step b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--en);font-weight:600;font-size:14px}
+.step h3{font-size:17px;line-height:1.5;margin-top:14px}
+.step p{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.8}
+@media (max-width:900px){.steps3{grid-template-columns:1fr}}
+
+/* ひかるについて */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:44px;align-items:stretch}
+.stat{border-radius:var(--r-xl);padding:36px;background:radial-gradient(120% 100% at 0% 0%,#efe9ff 0%,#cdbcf6 50%,#a993ea 100%);display:flex;flex-direction:column;justify-content:center;gap:6px}
+.stat small{font-size:13px}
+.stat .num{font-family:var(--en);font-weight:600;font-size:clamp(40px,6vw,64px);letter-spacing:-.03em;line-height:1.05}
+.stat .num em{font-style:normal;font-family:var(--jp);font-size:.4em;font-weight:500;margin-left:4px;letter-spacing:0}
+.stat .arrow{font-size:13px;opacity:.7}
+.about-text{background:var(--white);border:1px solid var(--line);border-radius:var(--r-xl);padding:36px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.about-text h3{font-size:22px;line-height:1.5}
+.about-text p{font-size:14.5px;color:var(--sub);line-height:1.9}
+@media (max-width:820px){.about{grid-template-columns:minmax(0,1fr)}.stat,.about-text{padding:24px}}
+
+/* 案内役 */
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 48px;align-items:center;margin-top:8px}
+.guide h2{font-size:clamp(26px,3.6vw,38px);line-height:1.35}
+.guide p{font-size:14.5px;color:var(--sub);line-height:1.9;margin-top:12px}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+.mate{flex-direction:row;gap:10px;justify-content:flex-start;text-align:left}
+.mate svg{width:52px!important;flex:none}
+.mate span{font-size:12.5px;color:var(--ink);line-height:1.45}
+.mate span small{display:block;color:var(--sub);font-size:11px}
+@media (max-width:820px){.guide{grid-template-columns:1fr}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* よくある質問 */
+.faq{max-width:720px;margin:36px auto 0;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:18px 4px}
+.faq summary{cursor:pointer;font-weight:500;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--en);font-size:20px;line-height:1;color:var(--sub);transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin-top:10px;color:var(--sub);font-size:14px;line-height:1.9}
+
+.panel.blue{background:radial-gradient(110% 100% at 100% 100%,#e2f0fe 0%,#a7d0f8 55%,#5aa9f0 100%)}
+.stage-bar{display:grid;grid-template-columns:3.6em minmax(0,1fr);align-items:center;gap:8px;padding:3px 6px;font-size:11.5px;color:var(--sub)}
+.stage-bar i{display:block;height:8px;border-radius:99px;background:#5aa9f0}
+.ig{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:99px;align-self:flex-start;max-width:100%}
+.ig img{width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover}
+.ig span{min-width:0;flex:1 0 auto;line-height:1.35}
+@media (max-width:400px){.ig span{flex:1 1 auto}}
+.ig b{display:block;font-size:14px;font-weight:700}
+.ig small{display:block;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.ig i{font-style:normal;display:inline-flex;align-items:center;gap:6px;margin-left:8px;height:34px;padding:0 14px;border-radius:99px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap}
+.ig i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ig:hover i{background:#2b2b2b}
+@media (max-width:400px){.ig i{padding:0 10px}.ig i svg{display:none}}
+
+
+/* ===== ツールの部品（トップページの部品と同じ形・色・余白） ===== */
+:root{--accent:#74c95a;--accent-deep:#4fae3a;--warn:#ff8a65;--warn-deep:#e2683f;--soft:#f4f4f2}
+.hero h1 small{display:block;font-size:.42em;color:var(--sub);font-weight:500;letter-spacing:.02em;margin-bottom:10px}
+.stage.green{background:radial-gradient(120% 90% at 80% 0%,#eaf8e3 0%,#b6e6a1 45%,#79c95f 100%)}
+.stage{position:relative}
+.stage .card{width:min(520px,100%);margin:0 auto;text-align:left}
+.stage .float-m{right:6%;top:26px}
+@media (max-width:820px){.stage{padding-top:76px}.stage .float-m{width:56px;top:12px;right:18px}}
+.flowrow{display:flex;align-items:center;gap:12px;padding:12px 8px;border-radius:14px}
+.flowrow+.flowrow{margin-top:2px}
+.flowrow b.n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--en);font-weight:600;font-size:13px;flex:none}
+.flowrow div{min-width:0}
+.flowrow strong{display:block;font-weight:500;font-size:14px;line-height:1.45}
+.flowrow span{display:block;font-size:12px;color:var(--sub)}
+.safe{display:flex;align-items:flex-start;gap:8px;justify-content:center;text-align:left;line-height:1.7;margin-top:14px;font-size:12.5px;color:var(--sub)}
+.safe svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+
+/* 入力：ステップのカード */
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:44px;max-width:760px;margin-left:auto;margin-right:auto}
+.step{position:relative}
+.step .m-peek{position:absolute;right:20px;top:-22px;width:52px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.1));animation:bob 4.4s ease-in-out infinite}
+.step .m-peek svg{display:block;width:100%;height:auto}
+.step h3{font-size:clamp(19px,2.4vw,22px)}
+.step>p{margin-top:6px}
+.tips{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.tips span{font-size:13px;background:var(--soft);border-radius:14px;padding:10px 14px;line-height:1.6;color:var(--ink)}
+.field{margin-top:22px}
+.field>label{display:block;font-size:14px;font-weight:500;line-height:1.6}
+.field .hint{display:block;font-size:12px;color:var(--sub);margin-top:2px;line-height:1.7}
+.inputrow{min-width:0;display:flex;align-items:center;gap:10px;height:56px;margin-top:10px;padding:0 20px;border-radius:99px;background:var(--soft);transition:box-shadow .2s}
+.inputrow:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.inputrow input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--en);font-size:22px;font-weight:500;text-align:right;color:var(--ink);-moz-appearance:textfield}
+.inputrow input::placeholder{color:#c2c2bf}
+.inputrow input::-webkit-outer-spin-button,.inputrow input::-webkit-inner-spin-button{-webkit-appearance:none}
+.inputrow .unit{font-size:13px;color:var(--sub);white-space:nowrap}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.pair .tag{display:block;font-size:12px;color:var(--sub);margin:0 0 -4px 14px}
+.seg,.rate-seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.seg button,.rate-seg button,.tab-btn{flex:1 1 0;min-width:0;min-height:44px;height:auto;padding:8px 6px;line-height:1.35;white-space:nowrap;border-radius:99px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;background:var(--white);color:var(--ink);border:1px solid var(--line);transition:background .2s,color .2s}
+.seg button.active,.rate-seg button.active,.tab-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.calc{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:8px}
+.calc .btn{height:52px;padding:0 34px;font-size:15px}
+.calc-m{width:72px;animation:bob 4.5s ease-in-out infinite}
+.calc-m svg{display:block;width:100%;height:auto}
+
+/* 結果 */
+.hidden{display:none!important}
+.result{max-width:760px;margin:0 auto}
+.tab-header{display:flex;gap:8px;margin-top:44px;padding:6px;border-radius:99px;background:var(--white);border:1px solid var(--line)}
+.tab-header .tab-btn{border:0;height:40px}
+.rcard{position:relative;background:var(--white);border:1px solid var(--line);border-radius:32px;padding:30px clamp(22px,4.5vw,40px);margin-top:18px}
+.rcard h3{font-size:clamp(19px,2.4vw,22px);line-height:1.45;margin-bottom:12px}
+.rcard .lead,.rcard p{font-size:14px;line-height:1.9;color:var(--ink)}
+.note{font-size:11.5px!important;color:var(--sub)!important;margin-top:14px;line-height:1.8!important}
+.stack-label{font-size:12.5px;color:var(--sub);margin-top:16px}
+.stack{display:flex;height:40px;border-radius:99px;overflow:hidden;margin-top:8px;background:var(--soft)}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden}
+.stack .seg-seikatsu{background:#d9d9d6;color:var(--ink)}
+.stack .seg-nenkin{background:var(--accent-deep)}
+.stack .seg-rodo{background:var(--accent)}
+.stack .seg-fusoku{background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12px;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .l-rodo::before{background:var(--accent)}
+.legend .l-nenkin::before{background:var(--accent-deep)}
+.legend .l-fusoku::before{background:var(--warn)}
+.total{border-radius:var(--r-xl);padding:40px clamp(22px,5vw,48px);margin-top:18px;background:radial-gradient(120% 100% at 0% 0%,#efe9ff 0%,#cdbcf6 50%,#a993ea 100%);position:relative;text-align:left}
+.total .label{font-size:14px;font-weight:500}
+.total .big{font-family:var(--en);font-weight:600;font-size:clamp(48px,9vw,76px);letter-spacing:-.03em;line-height:1.05;margin-top:8px}
+.total .big small{font-family:var(--jp);font-size:.32em;font-weight:500;margin-left:6px;letter-spacing:0}
+.total .formula{font-size:12.5px;margin-top:8px;opacity:.75}
+.total .infl{margin-top:18px;background:rgba(255,255,255,.75);border-radius:18px;padding:14px 16px;font-size:13px;line-height:1.85}
+.total .float-m{right:24px;top:22px;width:76px}
+@media (max-width:820px){.total{padding-top:84px}.total .float-m{width:58px;top:16px;right:18px}}
+.save-row{margin-top:18px}
+.save-name{font-size:13.5px;font-weight:500}
+.save-name .tag{display:inline-block;white-space:nowrap;font-size:11px;color:var(--warn-deep);background:#fff1ec;border-radius:99px;padding:2px 10px;margin-left:8px;font-weight:500}
+.save-bar-area{margin-top:8px}
+.save-bar{height:38px;border-radius:99px;display:flex;align-items:center;justify-content:flex-end;padding-right:16px;color:#fff;font-family:var(--en);font-size:13px;font-weight:600;min-width:120px}
+.save-bar.b0{background:#d9d9d6;color:var(--ink)}
+.save-bar.b3{background:var(--accent)}
+.save-bar.b5{background:var(--ink)}
+.save-diff{margin-top:20px;background:var(--soft);border-radius:18px;padding:16px 18px;font-size:13.5px;line-height:1.9}
+.rescue-item{display:flex;gap:14px;background:var(--soft);border-radius:22px;padding:18px;margin-top:12px}
+.r-ic{flex:none;width:42px;height:42px;border-radius:50%;background:var(--white);display:grid;place-items:center}
+.r-ic svg{width:20px;height:20px}
+.r-main{min-width:0}
+.r-title{font-size:14.5px;font-weight:500;line-height:1.6}
+.r-body{font-size:13px;line-height:1.85;margin-top:6px;color:var(--ink)}
+.r-num{display:block;font-family:var(--en);font-weight:600;font-size:22px;margin-top:6px;letter-spacing:-.01em}
+.r-num small{font-family:var(--jp);font-size:12px;font-weight:500;margin-left:4px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#chart{display:block;width:100%;height:auto;margin-top:14px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:12px;color:var(--sub)}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{display:inline-block;width:20px;border-top:2.5px solid var(--accent-deep)}
+.chart-legend i.p{border-top:1.5px dashed #b5b5b2}
+.chart-legend i.t{border-top:1.5px dashed var(--warn-deep)}
+.closecard{display:flex;flex-direction:column;gap:14px}
+.closecard .ig{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:99px;align-self:flex-start;max-width:100%}
+.closecard .ig img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}
+.closecard .ig span{min-width:0;flex:1 0 auto;line-height:1.35}
+.closecard .ig b{display:block;font-size:14px;font-weight:700}
+.closecard .ig small{display:block;font-size:12px;color:var(--sub)}
+.closecard .ig i{font-style:normal;display:inline-flex;align-items:center;gap:6px;margin-left:8px;height:34px;padding:0 14px;border-radius:99px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap}
+.closecard .ig i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bubble{background:var(--soft);border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.85}
+
+
+.stage.blue{background:radial-gradient(120% 90% at 80% 100%,#e2f0fe 0%,#a7d0f8 55%,#5aa9f0 100%)}
+.seg.col{flex-direction:column}
+.seg.col button{flex:none;width:100%}
+.legend{flex-direction:column;gap:6px}
+.legend>span{white-space:nowrap}
+.legend>span::before{display:none}
+.nw{white-space:nowrap}
+.stack div{font-size:11.5px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.sp{background:var(--soft);border-radius:22px;padding:18px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sp .ic{width:40px;height:40px;border-radius:50%;background:var(--white);display:grid;place-items:center}
+.sp .t{font-size:12.5px;color:var(--sub);line-height:1.6}
+.sp .v{font-size:20px;font-weight:500}
+.kv{display:flex;flex-direction:column;gap:10px}
+.k-ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--white);display:grid;place-items:center}
+.kv .k{display:block;font-size:13.5px;line-height:1.85}
+.kv .v{display:block;font-size:15px;margin-top:6px}
+.kv .v b{font-family:var(--en);font-size:24px;font-weight:600}
+.kv .s{display:block;font-size:11.5px;color:var(--sub)}
+details.more{margin-top:14px}
+details.more summary{cursor:pointer;font-size:13px;color:var(--sub)}
+
+/* ほかの無料ツール（トップの「無料で使えるツール」と同じカード） */
+.picks.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-left:auto;margin-right:auto}
+@media (max-width:900px){.picks.two{grid-template-columns:1fr}}
+.faq .credit{font-size:12px;color:var(--sub);margin-top:18px}
 </style>
-<script>
-  /* 動きを減らす設定の人には動かさない */
-  if (window.requestAnimationFrame && window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.3.2 4.1 1.6 4.6 4.4"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4.5h11l-2 3.5 2 3.5H6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5h14a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7.5L15 4v3.5M15.5 13.5h1.5"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 7-7 6.5zM12 14c0-3-2-5-5.5-5 0 3.5 2 5.5 5.5 5z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.5S10 9 12 9zM12 9c1.5-3 5-3.5 5-1.5S14 9 12 9z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3.5 9.5L12 4.5l8.5 5M5 9.5h14M6.5 12v5M10 12v5M14 12v5M17.5 12v5M4 20h16"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19h4L19 9l-4-4L5 15z"/><path d="M13 7l4 4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M11 14.5h4.5M13.5 12.5l2 2-2 2"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M3.5 6.5l6 6 4-4 7 7"/><path d="M20.5 11v4.5H16"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17.5l6-6 4 4 7-7"/><path d="M15.5 8.5h5v5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol><symbol id="i-blocks" viewBox="0 0 24 24"><rect x="4" y="12.5" width="7" height="7" rx="1.2"/><rect x="13" y="12.5" width="7" height="7" rx="1.2"/><rect x="8.5" y="4.5" width="7" height="7" rx="1.2"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19z"/><path d="M6 12.5h12M12 12.5v3"/><path d="M9.5 4.8V3.5h5v1.3"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6V16c1.5 1.4 3.5 2 5.5 2s4-.6 5.5-2v-4.4M21.5 9.5v5"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5v-2h6v2M3.5 12.5h17"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol></svg>
 
-<header>
-  <div class="en-label">education fund simulator</div>
-  <h1>教育費シミュレーター</h1>
-  <div class="sub">お子さんの進学、<br>いくらかかる？</div>
-  <div class="road" aria-label="進学の流れ"><div class="mile"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-blocks"/></svg></div><div class="nm">未就学</div><div class="ag">3歳</div></div><div class="mile"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-bag"/></svg></div><div class="nm">小学校</div><div class="ag">6歳</div></div><div class="mile"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg></div><div class="nm">中学校</div><div class="ag">12歳</div></div><div class="mile"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></div><div class="nm">高校</div><div class="ag">15歳</div></div><div class="mile goal"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-cap"/></svg></div><div class="nm">大学</div><div class="ag">18〜22歳</div></div></div>
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="https://hikarumoney.com/" id="logo" aria-label="トップページへ"></a>
+    <div class="nav-links"><a href="#steps">入力する</a><a href="#result">結果</a><a href="#more">ほかの無料ツール</a><a href="#faq">よくある質問</a></div>
+    <a class="btn ghost" href="https://www.instagram.com/hikaru_money__/" target="_blank" rel="noopener">Instagram</a>
+  </div>
+</nav>
+
+<header class="hero in" id="top">
+  <div class="avatar idle" id="heroAvatar" role="button" tabindex="0" aria-label="めんだこさんを跳ねさせる"></div>
+  <h1><small>教育費シミュレーター</small>子どもの進学、<br>いくらかかる？</h1>
+  <p class="lead">これからかかる教育費と、<br>毎月いくら準備すればいいかが<br>3ステップでわかるよ。</p>
+  <div class="ctas">
+    <a class="btn dark" href="#steps">シミュレーションをはじめる</a>
+    <a class="btn ghost" href="#more">ほかの無料ツール</a>
+  </div>
+
+  <div class="stage blue">
+    <div class="float-m" data-m="blue"></div>
+    <div class="card">
+      <small>入力するのは、この3つだけ</small>
+      <div class="flowrow"><b class="n">1</b><div><strong>子どもの年齢</strong><span>いま何歳？</span></div></div>
+      <div class="flowrow"><b class="n">2</b><div><strong>進路のイメージ</strong><span>幼稚園から大学まで、<br>公立か私立か</span></div></div>
+      <div class="flowrow"><b class="n">3</b><div><strong>いまの準備</strong><span>教育費用に貯まっているお金</span></div></div>
+    </div>
+  </div>
+  <p class="safe"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>入力した数字は、<br>このスマホの中だけで計算するよ。<br>どこにも送信されないから安心してね。</span></p>
 </header>
 
-<div class="wrap">
-
-  <!-- 導入 -->
-  <section>
-    <p class="lead">
-      「子どもの教育費、結局いくらかかるの？」<br>
-      なんとなく不安に思ってない?🤔<br>
-      <br>
-      このシミュレーターでは<br>
-      ☑︎ <strong>これから先、進学費用がいくらかかるか</strong><br>
-      ☑︎ <strong>毎月いくら準備すればいいか</strong><br>
-      <br>
-      がたった3ステップで計算できちゃうよ☺️<br>
-      数字はざっくりでOK！
-    </p>
-    <div class="flow"><div class="st"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg></div><b>STEP 1</b>年齢</div><div class="ar"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></div><div class="st"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-flag"/></svg></div><b>STEP 2</b>進路</div><div class="ar"><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></div><div class="st"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-coin"/></svg></div><b>STEP 3</b>いまの貯金</div></div>
-    <p class="safe"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>入力した数字はこのスマホの中だけで計算されて、<br>どこにも送信されないから安心してね。</span></p>
-  </section>
-
-  <!-- STEP1 -->
-  <section>
-    <div class="sec-label">step 1</div>
-    <h2>お子さんは、いま何歳？</h2>
-    <p class="lead sm">
-      お子さんが複数いる場合は、<br>
-      一番上のお子さんで計算してみてね。<br>
-      （他のお子さんは年齢を変えて<br>
-      もう一度計算してみよう）
-    </p>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-users"/></svg>お子さんの現在の年齢</label>
-      <div class="inputrow"><input type="number" id="in-age" inputmode="numeric" placeholder="4"><span class="unit">歳</span></div>
-    </div>
-  </section>
-
-  <!-- STEP2 -->
-  <section>
-    <div class="sec-label">step 2</div>
-    <h2>どんな進路をイメージしてる？</h2>
-    <p class="lead sm">
-      まだ決まってなくてOK！<br>
-      段階ごとに近いものを選んでみてね。<br>
-      あとで選び直して比べられるよ。
-    </p>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-blocks"/></svg>未就学（幼稚園・保育園）</label>
-      <span class="hint">保育園は保育料が世帯の状況で大きく変わるから、<br>公立幼稚園の平均値を目安として使うね</span>
-      <div class="seg col" id="preschoolSeg">
-        <button data-preschool="public" class="active">公立幼稚園</button>
-        <button data-preschool="private">私立幼稚園</button>
-        <button data-preschool="daycare">保育園</button>
+<section class="sec in" id="steps">
+  <div class="sec-head">
+    <span class="eyebrow">Step 1–3</span>
+    <h2>3つ入れるだけ</h2>
+    <p>数字はざっくりでOK。<br>あとから選び直して比べられるよ。</p>
+  </div>
+  <div class="form">
+    <div class="step">
+      <div class="m-peek" data-m="blue" data-face="normal"></div>
+      <b>1</b>
+      <h3>子どもは、いま何歳？</h3>
+      <p>子どもが何人かいるときは、<br>一番上の子で計算してみてね。<br>ほかの子は、年齢を変えて<br>もう一度計算してみよう。</p>
+      <div class="field">
+        <label for="in-age">子どもの今の年齢</label>
+        <div class="inputrow"><input type="number" id="in-age" inputmode="numeric" placeholder="4"><span class="unit">歳</span></div>
       </div>
     </div>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-bag"/></svg>小学校</label>
-      <div class="seg" id="elementarySeg">
-        <button data-public="1" class="active">公立</button>
-        <button data-public="0">私立</button>
+
+    <div class="step">
+      <b>2</b>
+      <h3>どんな進路を<br>イメージしてる？</h3>
+      <p>まだ決まってなくてOK。<br>段階ごとに、近いものを選んでみてね。</p>
+      <div class="field">
+        <label>未就学（幼稚園・保育園）</label>
+        <span class="hint">保育園は、保育料が世帯の状況で<br>大きく変わるから、<br>公立幼稚園の平均を目安に使うね。</span>
+        <div class="seg col" id="preschoolSeg">
+          <button type="button" data-preschool="public" class="active">公立幼稚園</button>
+          <button type="button" data-preschool="private">私立幼稚園</button>
+          <button type="button" data-preschool="daycare">保育園</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>小学校</label>
+        <div class="seg" id="elementarySeg"><button type="button" data-public="1" class="active">公立</button><button type="button" data-public="0">私立</button></div>
+      </div>
+      <div class="field">
+        <label>中学校</label>
+        <div class="seg" id="juniorhighSeg"><button type="button" data-public="1" class="active">公立</button><button type="button" data-public="0">私立</button></div>
+      </div>
+      <div class="field">
+        <label>高校</label>
+        <div class="seg" id="highschoolSeg"><button type="button" data-public="1" class="active">公立</button><button type="button" data-public="0">私立</button></div>
+      </div>
+      <div class="field">
+        <label>大学</label>
+        <span class="hint">国公立は、理系と文系で<br>大きな差が出ないから、<br>同じ数字を使うよ。</span>
+        <div class="seg col" id="universitySeg">
+          <button type="button" data-univ="national" class="active">国公立</button>
+          <button type="button" data-univ="private_bunkei">私立（文系）</button>
+          <button type="button" data-univ="private_rikei">私立（理系）</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>大学は下宿する？</label>
+        <span class="hint">一人暮らしの仕送り（年間約96万円）と、<br>始めるときの初期費用（約39万円）も<br>計算に入れるよ。</span>
+        <div class="seg" id="geshukuSeg"><button type="button" data-geshuku="0" class="active">自宅から通う</button><button type="button" data-geshuku="1">下宿・一人暮らし</button></div>
       </div>
     </div>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-pen"/></svg>中学校</label>
-      <div class="seg" id="juniorhighSeg">
-        <button data-public="1" class="active">公立</button>
-        <button data-public="0">私立</button>
+
+    <div class="step">
+      <div class="m-peek" data-m="blue" data-face="happy"></div>
+      <b>3</b>
+      <h3>いまの準備</h3>
+      <div class="field">
+        <label for="in-genzai">いま教育費用に貯まっているお金<br>（なければ0）</label>
+        <div class="inputrow"><input type="number" id="in-genzai" inputmode="numeric" placeholder="0"><span class="unit">万円</span></div>
       </div>
     </div>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-book"/></svg>高校</label>
-      <div class="seg" id="highschoolSeg">
-        <button data-public="1" class="active">公立</button>
-        <button data-public="0">私立</button>
+
+    <div class="calc">
+      <div class="calc-m" data-m="blue" data-face="surprise"></div>
+      <button class="btn dark" id="calcBtn" type="button">計算する</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec in hidden" id="result">
+  <div class="sec-head">
+    <span class="eyebrow">Result</span>
+    <h2>あなたの場合の結果</h2>
+    <p>進路を選び直すと、<br>すぐに計算し直せるよ。</p>
+  </div>
+  <div class="result">
+    <div class="rcard hidden" id="stageSec">
+      <h3>進学ステージ別、<br>費用の目安</h3>
+      <div class="stack-label" id="stackLabel"></div>
+      <div class="stack" id="stageStack"></div>
+      <div class="legend" id="stageLegend"></div>
+      <details class="more"><summary>データの出どころ</summary>
+        <p class="note">※幼稚園〜高校は、文部科学省<br>「令和5年度子供の学習費調査」、<br>大学は、日本政策金融公庫<br>「令和3年度 教育費負担の実態調査結果」の<br>全国平均をもとにした目安だよ。<br>地域や学校によって金額は変わるから、<br>参考程度に使ってね。</p>
+      </details>
+    </div>
+
+    <div class="total hidden" id="totalSec">
+      <div class="float-m" data-m="lavender" data-face="happy"></div>
+      <div class="total-area">
+        <div class="label">これから準備しておきたい<br>金額の目安</div>
+        <div class="big"><span id="totalAmount">0</span><small>万円</small></div>
+        <div class="formula" id="totalFormula"></div>
       </div>
     </div>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-cap"/></svg>大学</label>
-      <span class="hint">国公立は理系・文系で大きな差が出ないから、<br>同じ数字を使うよ</span>
-      <div class="seg col" id="universitySeg">
-        <button data-univ="national" class="active">国公立</button>
-        <button data-univ="private_bunkei">私立（文系）</button>
-        <button data-univ="private_rikei">私立（理系）</button>
+
+    <div class="rcard hidden" id="saveSec">
+      <h3>じゃあ、毎月いくら<br>準備すればいい？</h3>
+      <p class="lead" id="saveLead"></p>
+      <div id="saveRows"></div>
+      <div class="save-diff" id="saveDiff"></div>
+      <div class="save-diff" id="jidouteateNote"></div>
+      <p class="note">※毎月同じ金額を、大学卒業まで<br>コツコツ準備した場合の計算だよ。<br>利回りは保証されるものじゃなく、<br>値下がりすることもあるよ。<br>投資の最終判断は自分でしてね。<br>※児童手当の金額は、2024年10月以降の制度<br>（第3子以降の加算は含まず）をもとにした目安。</p>
+    </div>
+
+    <div class="rcard hidden" id="knowledgeSec">
+      <div class="m-peek" data-m="yellow" data-face="normal" style="position:absolute;right:22px;top:-24px;width:54px"></div>
+      <h3>教育費は、<br>老後資金と貯め方がちがう</h3>
+      <p class="lead">教育費は「この年にこれだけ」と、<br>使う時期も金額も<br>だいたい決まってるお金。<br>老後資金とちがって、暴落してても<br>「もう少し待とう」がしづらいんだよね。<br>だから基本は、<br>この組み合わせで考えるのがコツだよ。</p>
+      <div class="split">
+        <div class="sp"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg></div><span class="t">使う時期が近い<br>お金は</span><span class="v">現金で</span></div>
+        <div class="sp"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-sprout"/></svg></div><span class="t">まだ時間がある<br>お金だけ</span><span class="v">投資で</span></div>
       </div>
     </div>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-house"/></svg>大学は下宿する？</label>
-      <span class="hint">一人暮らしの仕送り額（年間約96万円）と、<br>始めるときの初期費用（約39万円）も考慮するよ</span>
-      <div class="seg" id="geshukuSeg">
-        <button data-geshuku="0" class="active">自宅通学</button>
-        <button data-geshuku="1">下宿・一人暮らし</button>
+
+    <div class="rcard hidden" id="rescueSec">
+      <div class="m-peek" data-m="coral" data-face="surprise" style="position:absolute;right:22px;top:-24px;width:54px"></div>
+      <h3>「この金額、キツすぎ…」<br>と思ったら</h3>
+      <p class="lead">打つ手は1つじゃないよ。</p>
+      <div id="rescueBody"></div>
+      <p class="note">※金額はすべて計算例だよ。<br>進路は途中で変わってもいいから、<br>まずは「入学金だけ」を目標に<br>始めてみるのもアリだよ。</p>
+    </div>
+
+    <div class="rcard closecard hidden" id="closeSec">
+      <a class="ig" href="https://www.instagram.com/hikaru_money__/" target="_blank" rel="noopener">
+        <img src="data:image/jpeg;base64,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" alt="ひかるのInstagramアイコン" width="48" height="48">
+        <span><b>ひかる</b><small>@hikaru_money__</small></span>
+        <i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>Instagram</i>
+      </a>
+      <div class="bubble">うちも娘がいるから、<br>教育費のことはすごく考えるよ。<br>「まだ先の話」って思ってても、<br>早めに数字にしておくだけで、<br>気持ちがすごく楽になるよ。<br>わからないことがあれば、<br>DMしてね。</div>
+    </div>
+  </div>
+</section>
+
+<section class="end in" id="more">
+  <div class="avatar idle" id="endAvatar" role="button" tabindex="0" aria-label="めんだこさんを跳ねさせる"></div>
+  <span class="eyebrow">More</span>
+  <h2>ほかの無料ツールも、<br>使ってみてね</h2>
+  <p>どれも無料で、<br>ブラウザで開くだけで使えるよ。</p>
+  <div class="picks two" style="text-align:left">
+    <a class="pick" href="https://hikarumoney.com/security/" target="_blank" rel="noopener">
+      <div class="panel coral">
+        <div class="card">
+          <div class="row"><i class="ck done"></i><div><b>パスキーを設定する</b></div></div>
+          <div class="row on"><i class="ck"></i><div><b>取引にロックをかける</b></div></div>
+          <div class="row"><i class="ck"></i><div><b>ログイン通知をオンにする</b></div></div>
+        </div>
+        <div class="float-m" style="right:14px;top:12px" data-m="coral"></div>
       </div>
-    </div>
-  </section>
-
-  <!-- STEP3 -->
-  <section>
-    <div class="sec-label">step 3</div>
-    <h2>いまの準備状況</h2>
-    <div class="field">
-      <label><svg class="i li" aria-hidden="true"><use href="#i-coin"/></svg>いま教育費用に貯まっているお金（なければ0）</label>
-      <div class="inputrow"><input type="number" id="in-genzai" inputmode="numeric" placeholder="0"><span class="unit">万円</span></div>
-    </div>
-    <button class="btn" id="calcBtn">計算する</button>
-  </section>
-
-  <!-- 結果1：内訳 -->
-  <section class="hidden" id="stageSec">
-    <div class="sec-label">result 1</div>
-    <h2>進学ステージ別、費用の目安</h2>
-    <div class="stack-label" id="stackLabel"></div>
-    <div class="stack" id="stageStack"></div>
-    <div class="legend" id="stageLegend"></div>
-    <details class="more"><summary>データの出どころ</summary>
-      <p class="note">※幼稚園〜高校は文部科学省「令和5年度子供の学習費調査」、大学は日本政策金融公庫「令和3年度 教育費負担の実態調査結果」の全国平均をもとにした目安だよ。<br>地域や学校によって金額は変わるから、参考程度に使ってね。</p>
-    </details>
-  </section>
-
-  <!-- 結果2：必要総額 -->
-  <section class="hidden" id="totalSec">
-    <div class="total-area">
-      <div class="en-label">result 2</div>
-      <div class="label">これから準備しておきたい金額の目安</div>
-      <div class="big"><span id="totalAmount">0</span><small>万円</small></div>
-      <div class="formula" id="totalFormula"></div>
-    </div>
-  </section>
-
-  <!-- 結果3：毎月の積立額 -->
-  <section class="hidden" id="saveSec">
-    <div class="sec-label">result 3</div>
-    <h2>じゃあ、毎月いくら準備すればいい？</h2>
-    <p class="lead sm" id="saveLead"></p>
-    <div id="saveRows"></div>
-    <div class="save-diff" id="saveDiff"></div>
-    <div class="save-diff" id="jidouteateNote"></div>
-    <p class="note">※毎月同じ金額を<br>大学卒業までコツコツ準備した場合の計算だよ。<br>利回りは保証されるものじゃなく、値下がりすることもある。<br>投資の最終判断はぜひ自分でしてね。<br>※児童手当の金額は2024年10月以降の制度<br>（第3子以降の加算は含まず）をもとにした目安だよ。</p>
-  </section>
-
-  <!-- 結果4：教育費ならではの考え方 -->
-  <section class="hidden" id="knowledgeSec">
-    <div class="sec-label">know-how</div>
-    <h2>教育費は、老後資金と貯め方が違う</h2>
-    <p class="lead sm">
-      教育費は「この年にこれだけ」と<br>
-      使うタイミングも金額もだいたい決まってるお金。<br>
-      老後資金と違って、暴落してても<br>
-      「もう少し待とう」がしづらいんだよね😌<br>
-      <br>
-      だから基本は、<br>
-      この組み合わせで考えるのがコツだよ。
-    </p>
-    <div class="split">
-      <div class="sp cash"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg></div><span class="t">使う時期が近い<br>お金は</span><span class="v">現金で</span></div>
-      <div class="sp inv"><div class="ic"><svg class="i" aria-hidden="true"><use href="#i-sprout"/></svg></div><span class="t">まだ時間がある<br>お金だけ</span><span class="v">投資で</span></div>
-    </div>
-  </section>
-
-  <!-- 結果5：積立がきついと思ったら -->
-  <section class="hidden" id="rescueSec">
-    <div class="sec-label">plan b</div>
-    <h2>「この金額、キツすぎ…」と思ったら</h2>
-    <p class="lead sm">大丈夫、打つ手は1つじゃないよ😊</p>
-    <div id="rescueBody"></div>
-    <p class="note">※金額はすべて計算例。<br>進路は途中で変わってもいいから、<br>まずは「入学金だけ」を目標に始めてみるのもアリだよ。</p>
-  </section>
-
-  <!-- 締め：吹き出し -->
-  <section class="hidden" id="closeSec">
-    <div class="talk">
-      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCADwAPADASIAAhEBAxEB/8QAHgAAAQQDAQEBAAAAAAAAAAAAAAQFBgcCAwgBCQr/xABGEAABAwMCAwQHBQUECQUAAAABAAIDBAURBiEHEjETQVFhCCIycYGRoRQjQrHBCRUzUmJTcoLRFhclQ2OSouHwJFSDssL/xAAaAQADAQEBAQAAAAAAAAAAAAAAAQIDBAUG/8QAKxEAAwACAQMDAgYDAQAAAAAAAAECAxEhBBIxIkFRBRMyYZGhwdEUgfAV/9oADAMBAAIRAxEAPwD6poQhAAhCEACEIQAIQsXOa0czjgBAGS8OOpSSWuA2iGfMpLJLJKcPflY1mleClDYvfVws25snyWl1wd+CPHvSRCyeamWoRudWTu/Hj3BYGaY9ZXfNYIUd1P3K7UBcXdXZQHFvR2EIUjMxNMOkrvms21k7fx594WlCpVS9xdqFbbg78cefctzKuF+3NynzTchWstIlwh3GOoXqaY5ZIjhj8JVFXg7SjHmFrOaX5IcMWIWLXNcOZpyCslsSCEIQAIQhAAhCEACEIQAIQhAHmAvV4ThI56zOWRHbvP8Akpu1C2xpNm2erZF6rfWd4eCQySvlOXnKxQuS7dmsykCEIUFAhCEACEIQAIQhAAhCEACEIQAIQhAGUcr4jlhwl0FWyX1Xeq7w8U3oVxbkmpTHheYCR09ZgBkp9xSwHK64tWtoyaaPUIQqECEIQAIQhAHg6IJwvUhq6jJMLTt3lTdqFtjS2zGpqef7uP2e8+KToQuKqdvbNku0EIQkMEIQgAQhCABCEIAEIQgAQhCABCEIAEIQgAQhCABKKap5Pu5PZ7j4JOhOacPaE13DuDlB6JFSVOCIXHbuKXLti1a2jFzpghCFQgQhYucGtLndAgDTVz9kzlb7Tvom9ZSyGV5ee9Yriu+5m0zpAhCFBQIQqk4t+lPwW4LXKCyaz1WwXKXL5KWkYZ30sY/HNy7RDwDiCe4Y3T03wgLbQqntHpVej5erWbvR8U7IIGsZIe1kLHAOJDfVcASfVOwyR8lL7DxQ4e6nm+z2HWFprZv7OKqY53yByjTAlKF4CCMjcL1IBNcLlbrRRyXC619PRUsIzJPUzNjjaPNxIA+aYNNcUeHOs7nNZtKa3s13rqdhlkgpKpsjwwHBcAOoBO5GcJNxF4S6J4ri0wa2t89dBaKl1TDAypfHFK4t5S2RrSOdvQ9x264JBp7gfo7T2qONepOKGmbDQWfTOlu00zY4aGnbCypmbtUVDuUDm6kAnPtj+VBrMQ4bbe0dJIXN3EjjVdYfSA0lZtNXCtbpiw3OOz6lqIj/AOjdWVgLY4JD0LmBuf6XZ7xv0iQR1QTcOEm/cEJJd7rbrDa6q9XirZR0NDC+eonldhscbBzOJPkAozwo4jw8VtHxazo7FX2qjqKmeKlZV45p4mO5WzNx+F3h3EEb9SE9r13exMULFksUvN2UrH8jyx/I4HDh1Bx0I8FkgQIXuHO9kErxAAhCEACEIQAJwpJ+1Zyu9pv1TesopDE8PHcrx12smp2h2QsWuDmhzehWS7TEEjrpcARDv3KV5GMlNUshfI5571jmrU6KhcmKEIXKbAsJZYqeJ888rY442FznPdgNaBkkk9AFmuJP2pXHe6cMeFVq0Hp+ufTVur5ZX1r43Fr/ALDAAXsBG4Ekjo2n+nmTmXb0hN6Ke9LP09+Jup9Y3Dh3wF1JBprTlvlfSS3qJgkrLlK3aR0TjkRRA7BwwXY5sgEBcK36CekrKjUN61VVXipnmNRWSySuPbyO3Jc5zjzOPed1GaC8Vd1lj+1VvZwykB+Opx+ee5oW/U9fQV7o7Bb6Z1NDT4NVUSncZ8R4nuBOfJeisU41wSr2Od1fqCq01DrCjnit9uklNNFTMdh7mgbHmBztvtslGk+MGqtOR/aqK8V8JikLBJHMRJ2YwRg9Dg46hNFz1TDNpyO00sT46CnyIe0I5nEDdzQBkuPn0Hettk07T1EUFVSetDIzPK722uAy5pA7yEu3a5NNrekd/ei1+0T1Fpq427S3GisddNO1rmxRXnkxNS56Okxs5o6kjuye5fTikq6S4UkNfQVMVRTVMbZYZonhzJGOGWuaRsQQcgr89tptzrfR1FqkHNHG8Swg53jduMeYOwPUL6MfsuvSGrdQUV39H7UtwdUSWOJ1w0+6V+Xil5h2tOM/hYXMe0dwLwNgAObLi0u5CO+6lkslNNHTu5ZXRuEZPQOIIB+a5H4W6u4ku0FbeAfC7TFfa9T0clVHqa/3CnMdPanPqJC97Cf4kpaRyn3YB6jr1C5mjSLUpprZW9PwF0LDwnl4RujqHW+pHa1NaHgVctZzB5qy8g/e84a4Eg4GG9FOZ7ZLLY32aG61kErqQ0ra5pBqGu5OUSgkEGQH1skYz3JetVVC+oppqdk74HSxujEseOeMkEBzc5GR1Ge9Ml035ZxZVcEKDiJxjh4bUOtdUaop9Pn7TrG/XGvc9gcT6tHDGMta84wTlxBz05Dmx9O6e0ro/wBIuy6K4KMr6Wlt1DU1GsIWXCaeiiiczEETmSOcGzc+DsQRnp1xLoPR/r9McPKXRHDPiLctN1r6x9XdryIGTVVy7QESF5yOV+45S0+ry+ZKmnDLhdpXhTYHWPTVPK99RJ9orq6pfz1NbOeskr+8+A6Du7yUkdV501537a/lkHY93Cjj7KyZ5j01xRAdG4u+7p73C3Bb4Dto+ni5vkrnTBrfRGnOIVgk03qijfNSPljnjfFKY5YZmO5mSRvb6zHg9CPMdEo1RQX64aZuNt0te22q7zUroqKvlhEwglx6r3Md7Xnn3pnM6Va+SjvSit+lLfU0uo7txD1rSXippm0No01p65GJ9dUcx5HtjAJG7gHPx3ADJ2Nr8HrdrW1cM9PW/iJWvq9QxUg+3SSP53hxcS1j3/ie1hY0u7yDueqqC1+i3xB0tfHcSbRxhN11t2Z+/vNpZUU8xI3jDnOL42n2Q5hBA6ADZXBwm19/rM0DbdXyW/7DU1Blgq6YP5mxVEUjo5A13e3maSD4EIRtka7FKe0vcmCEIQcwIQhAAhCEALKCXIMR7twliaYpDFI14HROuRjIXVhrc6MbWmaat3JA7HV23zTcldwfuxnhukiyyvdFwuAQhCyLBfJv9sbWOfxQ0tTyyfdUem2uY0H8UlTMDkeYaPkvrIvlZ+2a0YaPU+htfNf91drZPbJQegkpZRI0+8tqCP8AAtcH40J+D596Qa6CcXGX1pwezgizgNJ7yfIbnyCltVZba26wRSlszGMM5PsmaodsPlnO/cFDdOTns2PjbzujY+Q9wLicHPwGE7OuU90r2UlP1bGPvOb+G0AZd5kg7L1HOzFPQ9w6Tpqq80FbTjmow2SLJGQ4gZcR5c2cJDKbhpV1TAC5sImE0Y/oJw4n45OUrn1Iy2UzKKnc6KKBgEbd8tOdz8Uy3jVkd3gqYpg17iTGSOvKdth71Pax9xIanVQ7OieGtD2EMPecHOQfjurF9EXXtVoD0rOH98p5XNZV3mGhnAP8SGoeYJAR/dk+YC5kNwq8/Zi8u5cYx346K/PRS0xc9U+khwsoWwSiSo1HQVAHKd4WyiV7vcGRvPwyscmlLLlumfoBIwSPBC9ccuJ8V4vOLBCEIAEIQgASG/UtzrbHcaKy3BtBcKillipKos5xBM5hDJC3vw7BwlyEDT0cj2/gV6TL+woabVLrDVt523C/v1ZV1328OBBIpSORgOdhgEeK6M4VaHZw34eWLRXawyyWulEc80LXBk0xJdJIA7J3cSd1LEJLg0vLVrTBCEJmQIQhAAhCEACcaR/PA3PVu3yTcldvfu9nxWuJ6oi1waat3NMfLAWpZzHmlf7ysFnT22yl4BCEJDBcv/tFPR9bx79HG7/u5jjqHRjJdQWgD/fGKM9vCR388QOP6wxdQLwgOBa5rSDsQdwQqltPaE1s/Mxp+sbDM6CQubFK0gHz3Iz81spLqLXNgFrn5dHnHd3D3L6JftJvQatumO146cItPMgtlTL/ALdtdKwhkErjtPG0H1WOOxAwGnGOq+cEsjKWTlkt3KYdnAuwXbdfgvWx5Zqdoyc6Nl7rHVbxVwSOwM5xuG48PJNkUU4iFUBzh7i1zR7R8D8VLdKW6r1BVfY4KBpiw5/INzk74PvXROg/RgrLtU0tTPRtZTcgfu3Yt5gcfLK5+o6nHi5pm2DprzP0lFcMeCuruI14pIaChkjpnTxRyzSDAawuGSM4zgHOy+pXoS8DaF3pD634sVlvibRaWpKeyWCNrcMhe+IMeWjGMiKMjP8AxiorpzhhbtNW6OC207aaKiYwt7NuMuB6/QLsH0ZNN/uTQVTcyzldeq99T72sAYD8SHrx11V9Rm/LR7PU9Nh6XpFMP1N8/wAfyW8ma/6tsmmnQxXKdwlqM9nHGOZ2B3kbYHcPE9Ex8UtbS6Ps0TLc9guVdJ2cGQHcrBu55B8NgPM+Sp2vkvGuaoW21VlRPf7pBUdjKMfcOZC9we4nAa3mDGA9Bz7KrzarsnycvS9H92fu5HqS8LTxJ0beLg61U94ZFWMBcYp/uzgddz6uR4Zyn03W1BhkNzo+VoJJ+0MwAPiuF6KWsp4G0twa5tTF6kzHnJEg2cCd8kHO6WMqcdOVJZXrk5ckx3ehcfr/AEdrWi/2W/xOnstzp6yNhIJheHYIOPf8U4Li3TmunacvVsoY2VFHLV1TiK+OY4LsAMYWdMAjffcP3B2x1Tp/X1oumnay+XCdlL+6InS3LPSEMYXOeP6S0Ej5JY+oVV2vyb5ukePHOWfwv9jVxM4q6G4RaddqbXd7joKUkxwxgc81RIBnkjjG7jjr3AbkgLj3XP7UCno5ZKfh9wqfV4JEc10ruQvA7+ziBx8Xrn7jVxYv3pA8R6q/V75RQskfDa6HPqUlIx2Gt8OZx9Zzu8+QAUSq9CQRTFznxNY0e2XYBx0A+P8A5sic3e/SuDWOjmV6/JMtaftRvSHZMGUdNpq0CaQNbFS0Rle3PT1pXOH0+W+E1p/agekVpm5Ry3i46f1LQbdrFJbWRuz3gOi5Tn6KjtYcI6q61DayB3OY2vazs8FuTsXHHgAcKNzcM5nNIFM9haQdxtkjC9CexSlS5OV4W6bXg+snAL0/+F/F+Gmo9S0/+i1yqC2NskkvaUUjzsB2hAMZJ2HOOX+rK6mXw00Zpr9xwivEvI2Zv30Z2yRs13vJGD47L6M+glx3q9bWGq4X6nr3z3KxxdtbJZXFz5aMENdGSdz2ZIx38hA/CsK0noLxdq7kdZIQhIwBCEIAFupHcszfPIWlZwnEzD5hOXppifgxccuJ8V4vXDDiPBeJDBCEIAEIQgBNcKKhuVBUW+500VRSVETo5opWhzHMIw4EHbGF8jr76JFk1LXvFFbmsie54jI8OY4PyX1C4ra1g0zYJ7dSStddrjE6GmiB9ZjXDldK7wABOPE481R+ntNGBjHOi6AY9y8zresrBSnG+fc9v6X0ayzV5Fw/BQfD30NdNaYnbVim3e0D1zzDOSSfqrspdCW2x07GsY0NjGA0N2+CsKGlc2MDl2TTfj9no5S7o0ErzK6nJlfrZ6v+NGNelFfUtsk1Bf2adpJoqaJxBqaqV3LHTx97nE9cdw6k4AXT1hvlmoLbS6f0xC59LQQtgikkGAcDGcdSSdydt1x5RXGZ15eInub273c/eCRu0+SvDRF9rqwQW+1U0tVWObvFG3cY2JcTs0eZ2XudJiUzt+WfNdfneS9LwhBrmesnu8tbqq4udVMJiGGYjjaPZDAOg7/zW3hyL1a7w2/WKzXKve1jo3dnSv7KSM9Wl5AHUAjB6hXRpnSsdBJLebvRUjrrVcvNIB2hiaBgNDyPnjCkiI6ZzTezevqG4UKfb/RydQejzxGv13meZYrTRSTPkMtbCecAkkAMa/mcegJ2HfnuS2++jVr2y2+a4W/UNuuxhAP2aKllbLJuBhoyQfFdSIWyxTo4Xadb1pfHJyzixwcNG6J1VaWw3SK4Grpaqoikp3wyczXZw9odnblLQcEbqqeOuv7rozhVfoqGqx+/IorVOWn+Kxzw53x5WkZ8CQu87lbbfeaKW23ehgraSYckkM7A9jh5g5C4x9OrgvpfTfDSivmkoKyjdLeIYpqUTOkg5SyQ8zWuyWnbGzseS4c3T5FStPhf6PT6fq8Tj7Pbrf57RwLpy/TUdDWVbP45ldCHF3cCXEfl81hdtRXG5UsbZZ3jlLjjO2R0/JQ/S9Zcg64UdfSvhEdSWRuIIEhAAcQT17sp3lqGxFkL3NweY/NduPDrhE3l3yLbRqa7250pbM97XkEh++AB0Ukj1877Jzz0zC5rQD6nXHTr5KICupqbtIzyuBz57jZLYqqie0wd5Zv5hbOKM/uT7oWQ3Opur3yS8zWu5mYZ0GBzdyt70ZtcHQnG7SF77blgkrI6Sp36xS/dPz8HZ+CpdlTTUvN2T/a+8OHdCBy/qstPXaWlvdDUh7mmCYSDu3G/6BZ5E0mxL18ex92iMEg9yEhsVeLpY7dcwc/bKSGfP99gd+qXK0eeCEIQAIacOB8ChetGXAeKAMphyyv95WC21beWY+eCtSdLTaEvAIQtNVOKWllqXbiJpf78BCXdwNs0V1yio/UaOeU9B4e9N8LqquJ+0TvYHfyEge7ASOmkNU7tZTlztz707QljI8Fq9CcEzP5nF953X5ERvXCizXOrdc6V7qWrlJfKcc0crj+IjqCe/G3kkzOHd7pvVhNLM3AxySYPyICnQr4Yjg8/w3W6O6QuG3P8WLz8303Blp01pv4PUwfVeowSoT2vzICdFagaMCgafdKz/NILnw11HdKaSA0jGB4xkzNH6q1WVXONvqsiS4brm/8AIwy/L/Vf0dD+tZ2taX6P+zkuj9H3X9FqmlhuENLFQzSOY6rjqWPEQJ9otyHdPLrsun9OaZtGlbdHbrVTNaGtAklIHaTEfie7vP0Hcl81LHM3HLjPyWkfa6f1R67fB3X5rs+x2L0nmvLt7YsQtAqmhvNKxzAPiPotrHskaHsc1zT0IUNNeSk0/BkhCEhgqr9JvTg1JwbvUYj7SS3dlcGDlztG71/+hz1ai0V1FS3KiqLdXQtlpqqJ8M0Z6OY4Frh8QVNz3y5Lx12Wq+D4e8aKulsup6OhhDWtjoecjG2XyEfoqlvt+kjnp8OwXRDf3OVp+mVp5/D30gNSaIlq21Edr7CKCXvdE5rZGZ8wHgHzBVCagrHT26jrQejXRv8AeCU+mlzCTO/M5uu5eB5ivkso53Pdkv8AyPcn1tweKoYkdlvKGj3nH+agdLKY2MOdwM47tiSpC6Ui49oBzAPbk5/q3+i6tmLY+MvDyxz8u9to8xl7QfqU/wBrn5q6Eu2Be754/wC6g7QGfaOd+AyQ594kaSpjFM1lfTMDdngSH4jl/PCxzIvG+T7kcFroy9cI9HXNj+YT2SjJPXcRNB+oKmipv0Prq67+jloyZ5y6CllpT/8AHM9o+gCuRZz4RxWtUwQhCZILOEZmYPMLBbqRvNM3yyU5W2kJ+DbcGbsf47JInGrbzwOx1bv8k3LTKtUTD4BNWp5HxWKqkY3PKG5/u8wz9E6pj1nWTUNgnlij7QPLYnj+l2xSxr1oeT8LGm2zNETXHoU7w3Cja37x7VCKSulnY15PKD3BPFJHBLGO13PvXq1+E82Vpkk/fFoaN5WBYm+207Rtc8/0BNcdHQAgljT70qY6CIYiDR/hWGjeWOMFY6XdsHZg/wA3X5JayUEbpnilLnZ5kobIR+JS0XsdGkFZbEYLchIoZeZKQ/oloaewmjbs3l2Kb3tdbqlsjHfdSHDo/wD9DwwnRu5Lj0Gyb69zaiVzG9I24PvPd8FNTvhjT1yLkLVTP7Snjf34wfeNitq42tcHQCE16l1NYdHWOs1Lqa5RW+2UEZlqamUEtjaO/DQSfcAuJ+N/7VfhXpy3VFl4JW2t1PqKUGKGrrKZ1NQ07zsHFrsSSkdQ0NaPF3cp37FTNV4RxD+0auUVT6XWr56Z/M1lZDSSY/mZTwg/XZc63eJ0VnuNO8ODoHtmbv3P/wDCpzr64XHVtwuOp9U1j666VkklfXVUm7nVMjuYk+fkOgwEyavt0jqKvbBFl5poIn473c+w+C3x+Eb1tbX/AHgjNDL2sUDi3PNG345OP1T9G5rpWSF+0uB7XeCmKnopopoIuR3NEGx/Lc/UgJxlD2TUkI5vWfkHyLsD8im3otLjbJEWyPqpoZNxJzOPxAOyk1FzSNoqjlbtHgnl8CAo1QQy1c1a9jMlsT+Xw9nx/wASn9Nbw7TMlWz1BHmTPgDyu3+BSteAl64PrD6BU5m9G6zNJz2VfXRjPh2xP6rodc7+gpC6i4CWuic3l7SWasYPKSR3+S6IWCWkjlt7tghCEyQSu3s3e/4JInGkZyQNz1dv81riW6It8G7AxgpqljLJHMPcnZI66LIEo7titc07nZEPkRpPcKCmulDPb6xnNDUNMbgHYOD3g9xHUHxShC5UzYp+eCosNfJZ6s8z4DhrunaMPsu+I+uU6UlUSzZy38V4DDPbbmG+qeencfP2mg/VMFvqswj1sr1cd/cxpnBcdltEmjqSfxJQ2qKYmVOy2Cux1SaBEpo5eZKucn3Jmt1U17Rgpza4FS1s0QsgkPMlEVU1zx3jcD4dSmyWbsoC5rvW6fNKaAsdVth/DFHv88foUmtAOr5OyjLnbBrecpHTRnsiZPbeeZ3llYT3SnmrDRNa55Z60hA9VveAT9V4Ktr6Z8ke4zjm8XHuHuRoDfan89M7ylePrn9UsTVYpOYVcX9nKPq0JhvurZDqaXSVLG4CKlZUTyjxecBnxAJXG4dZHKOlV6UzLXzarUun6zTllq4oJKsdlJVS04mZGw+1ysJAc7wJ2Hmvl1xj9GvTFLxMdYdHV9y1RqqrlcZZJGRcoOfWwGbMaNwTho6jxX1JNJDV0b6OQvbHIzlf2bi12O/BHRM1h4a6N0iaup0zp2ipqyt/jTlv3k57g+Q5djxV30reu02w51Cez5kcWPRs0pwg4cU1VrCsbXalucgdT00U2GRvaQ50hA3cO7fbHcqXt+lZnW4yyU3az1kvaYI6NGzQPHPU+Q819KdU+h5c+LGvavW/EjWMj6cPdFSW+KFvK2IbM5dyGNJycYc4jBJyTioeKvokas0nfZrnpSSW4W2OMNEJx2uMesG9BufjjZYVGSFtJ6OqMuO3ptb/AGOGn6HZPUP+zQuMzvVj9XdzyTjHvO/uC1f6Fwisikn2FLj6Ya34l2Dhdm3H0fNX6esUV7dpJ1RdqmLaHnaOwa7bf+s53x0HmVD/APUreqm+thv2mKigpYeSWqqXxYYWtycM7snoB1yfNNXe+ZG5hrar9zm22WGKihqyNw6FwB5T3+r88hTjh3FBebU61yw5jMboslp6sJYf+jH5q4dXcNJKQ0lJb7Ozt7jUZeAw4ijzhrdvANPyTZZ+Eup9AWdt1FH9ojgr5KapZGw5IOG8wHeCc/IJZLdS18DxzPcn8nfPotdna9D2G2sicxppDTkeDwS7/sr6VB+itz1en21Dpp3RQwjso5YsCPOPZd+JpGcZ3G4PRX4qpppa+EcFJq2n8sEIQoEZRRmWRrAeqdcDGAktFHgGU9+wStdWGdTsxt7YLFzQ5pa7oVkhbEjTLGYnlh7linGqh7VmW+03p5puXFcdrNpraGDXlLBV6RubZ2Nd2VOZo/J7d2kfFU9Z6txi3dt+Su3VFJJX6bulHD/ElpJQz38pIXPmn6xsjw0nZ4XZ0n4WjDMvUiZR1GcLaAX9E1iRzH9m7rjI807W9wmY143B2+K2MBRSzy0rsesQneO7B0e/MEz3UOpmsnY3YYyFvhZHUs23Egy09EALIry2aZlO525kA+qwOpX0kdVPB60r8MjA336Z+BJUVrpJqCujmy5zWSAnxGD3pugmr2al+xieCJjZB2fa4LZopCSCM7bEcpPcVNMtIs62XBldb4KOnidS8+TVSF3M/c7797nfRPUro28kMTOSKmbhjPAnpnzTJQvhtYZR0xZUXCQZz/u4R4/+blOYAig5MuPUknq495KAS9z3TMvNW18fiWn8woRFzT6xv9xe3eStMLP7kQDR9QT8VJLbcW2o3G4O37OJ5A8XDGB8SorY5XzSPllOZJXukefEk5JWcQ/utm2/TomFLKQAnBhL24TRBIGgFPFMOZgcuknZujyNlhUxQTNDZomvwcjO+4W0N9blKb6ifNS5o6N6KpW2Q3o03C2UVY5rp4WO5B05VELrYKQOkiNKx8XUAtyM/HwUwklBCQzMbIei0SMyuKrSVpdOyWW3QOkbgh5ZuMdFI6DS9nNI+Ge208kUm5a9gIJPvTpU29j5A4tW9rRGwN6AIcz8EKqT8j1oijpaGnqIKWBkTGlgY1gwAADthSZR7SmSak93q/qpCvI6payvX/cHfhe4TBZRRmV4YO9YpxpYeyZl3tO6+Szxz3Mqq0ja1oa0Nb0CyQhdpiCEIQAJDV0+D2rBt3hLR0QRlTcK1pjT0xoLWuHK7odj7iuVoIn2a+1Nvm2FNVS0z/LDiAV1jU0vZ/eR+z3jwXOvFTTkts1JUaip2OfRXCqdzf8ADlAAcPceo88o6VOKcsMzVJM3SyudSNqG/wAal9sfzN8fknXTc7ZzLTtO2e1jx4FRi3VvNEGk8xYMf3mH/JL9MVP2W5in5toyQPNh3C6mjnaJtcaX7TROHK7mwmzT1U90bqYuaXwnYHqpJ2MzW88Ia6N43BKiVxhfZ7sKpuWxSnu8VAhzv9vFfTispomtkaPXYPxD3Ku9T2uiuNZZ5aqJpmt8z5oicgtbylrh8cj81YstXdaiIG20jHMI3keRufIKN6h07UUUdPdr1UxQuqJDBC3mAPM/cH3ZGEmtlT5HzTVyc4l73czpNye/ZS90pfT8/cdlXOn5+wcGyc2QcYHVTltQ6YU9OxmHEcxHgE2goYtSVH2e0ySZwDVxx/8AMcfmU12OpawsGepSjXMgi03I/wAbnSsHv7ZgUfppZGF3Z9WjI+CqVtjT4JrJcA2WOJvVye7dqCk/eIs07HwzmPtIy7HLKO/B8R4KH0U7ayopqthy3mGfcVp4i1brS+iu8TuV0EmxHzx+a2mN8Cd6LSkdgZ8dkyiXtXSzfzP29yTWzUMdys8da128jNh5kIhk9RoTmdCb2eTz8juU9VrbN4bpPK7nkc7xK9YT0CoQpBzudyVrk9Z3KgOAQNjzZ3KaMmSLSrfual46doGfIf8AdPiZ9LD/AGc9/wDNM76ABSCmpuf7yT2e4eK8bMneVpHoYvTjRnSU+T2zxt3BLV4BhB6LaIULSJb2z1CEKhAhCEACEIQAKvL1Q2m7PvGmKw9rG2UF+Paj5wHNcPMFWBJII43SO6MBJ+CqShkldUG/N5nOlJdNnrI1x3Hw6j3LTGuTPI9IrS52O5aWuTY6uFzoQ8xiUN9SRvcQe7Pghk7YaxlTGen5K6Jo6asiMcsTJon9WPbkEe4qN3zQtmqqV76GH7JON2lns58CP8ls0mY9z9xy01eaavomYLXbYKc6+z2y6QGnqYsh3Q+Cqyntmq9M1X2qjpu2Zn7yNhyHD3dQfcpnZdb26oe2Gt56Sc7dlUtLDnyJwD8ChQhOmvB7+47hp4k0NwZUw9RDI08/wITJqvSdy1DbjcbpzPqIsOhiHsxAHO3n4qyKaajnHPGGEnvWNzANFJjlAA39ybhB3sr23xwhxfNRy/bY8c/K31ZR3P8ALPf5qRW0yQc9VUytD3jdgGTt0aEjt1RAZ3h47SNp6s9qMn9Cnl0tGGeo9zs+W6JSHVsg3EhkjNL0MA/iTXWiDvjO1x+gKYYJOWTKfOKU2aCzRMHKDeqQn3BxP6KP+zUfFaKUie96HfS1ZDDd322Y4ZL/AA892d2/XISfjjcILfoetrZC7FGwVG3Xlb1wkldTvPZV1NtNDscOxlp/UHcKP8V7tJqXQD7C6FzqqvljpCe6MOe1ryfeDnC0nSpMTptaHngtqGtuuhbLcLvSOpKqqooppKcnPZuLQT1VjNrY2tzlVtpzlpYooIvVZGAwDwA2CljagujUrkHbHQVbOb2lsbVx+KZ2yZ6rcxyvtRHex2FVGd1j9sY0Zd1SSNwxlJ6mTBQkhdzLQ0ZTCSyQzv8AZe57wP8AER+ikh6Jn0nCafTdvYdiYGv/AObf9U8DuXl2krevk75b7Vs9QhCCgQhCABCEIAELxRx/EHSLHuY68NBaS0/dv6j/AAo034E2l5Hytqo6GkmrJfYhjdI73AZKpPh3qq36ot7LPWzCC4sBPZ+z24JyHM7iQOrevwU41brjT9w0zdaC2XAyVVVRTQQgRPHruYQMkgAdVQtr05XwiMVMTA6MggiXBHuI6FdGKdJ7MclJ6SLqEVfQOLHsdNH3OZ1HvC2x3CFx5ZRynzGPzUbsOpL1SMbS3aWK4QtHqzSP5ZwPBxAw/wDvHB8c9VIDe7XMwHtXMP8AI9ufyyrM2K29i7dnKtnYslbySMa9p7ntyPkU1i429py2ojH0WQvtBH1q2fDKozexwZZLU/YUjY8/2TjH/wDUhb/3JQMj5PvXN8JJnPHxyTn4psZqO3/+5aPms3ait2PVqOcobQcie40sNFO2WlDY3E7HxK3Mu3NDh8LA8JsuVxgrGkh3u8kgbWs5MSPw4d+DugojXE+sdO+yxE7fvanP0eml7sSApx1dRTXV1LJTPbzUtXBMOZ3LkNdl30yklTQTyE9i5hz09ZXvgn2FcL2mL1twUyX6ljdBJIxuSOWT/Ewgg+/AIThT011Y3kexhHk8LCptdbO0t9TDtjl46HqmgaNVG3spAR0T9BNke0m82+RrYwzlJawA+t3hLIIZIx63KhaE0LGuW6NySsB7y1bmHB9tqvgjkWtfhqR1cnte5bxnl9pqTdlJNOyJvKTI8NHvJwk2kNJl72yIQW2khHSOGNnyaAlSxY3kY1o7gAsl5h6SBCEIAEIQgD//2Q==" alt="ひかる">
-      <div class="bubble">
-        うちも娘がいるから、<br>
-        教育費のことは<br>
-        めちゃくちゃ考えるよ😌<br>
-        「まだ先の話」って思ってても、<br>
-        早めに数字にしておくだけで<br>
-        気持ちがすごく楽になるよ！<br>
-        わからないことがあればDMしてね😊
+      <div class="pbody">
+        <span class="worry">「口座の乗っ取りが心配…」</span>
+        <h3>不正アクセス対策<br>チェックリスト</h3>
+        <p>証券口座を守る設定を、<br>上から順にマネするだけ。</p>
+        <div class="meta"><span>無料</span><span>実際の画面の動画つき</span></div>
+        <span class="go">チェックリストを開く <i>→</i></span>
       </div>
-    </div>
-    <a class="cta" href="https://www.instagram.com/hikaru_money__/" target="_blank" rel="noopener">ひかるのInstagramはこちら</a>
-  </section>
+    </a>
+    <a class="pick" href="https://hikaru-168.github.io/rougo-simulator/" target="_blank" rel="noopener">
+      <div class="panel green">
+        <div class="card">
+          <small>30年後の見込み（例）</small>
+          <div class="big">1,713<em>万円</em></div>
+          <div class="bar"><i></i></div>
+        </div>
+        <div class="float-m" style="right:14px;top:12px" data-m="green"></div>
+      </div>
+      <div class="pbody">
+        <span class="worry">「老後のお金、足りるかな…」</span>
+        <h3>老後資金<br>シミュレーター</h3>
+        <p>年齢と貯め方を入れるだけで、<br>老後までの準備が<br>ざっくりわかるよ。</p>
+        <div class="meta"><span>無料</span><span>入力するだけ</span></div>
+        <span class="go">シミュレーターを開く <i>→</i></span>
+      </div>
+    </a>
+  </div>
+</section>
 
-  <footer class="foot">
-    <h3>注意事項</h3>
-    ・このシミュレーターはお金の計画の目安を知るためのもので、<br>特定の商品の勧誘を目的としたものじゃないよ。<br>
-    ・費用は文部科学省「令和5年度子供の学習費調査」（幼稚園〜高校）・日本政策金融公庫「令和3年度 教育費負担の実態調査結果」（大学・下宿費用）をもとにした全国平均の目安。<br>実際の金額は学校・地域・進路によって大きく変わるよ。<br>
-    ・家庭の状況によって結果は変わるから、参考程度に使ってね。<br>
-    ・投資は元本保証がなく、損をする可能性もあるよ。<br>最終判断は自分でしてね。<br>
-    ・入力内容が外部に送信されることはないよ。<br>
-    <div class="credit">制作：ひかる｜ホームレス寸前から2年で500万貯めたパパ（@hikaru_money__）</div>
-  </footer>
+<section class="sec in" id="faq">
+  <div class="sec-head"><span class="eyebrow">FAQ</span><h2>よくある質問</h2></div>
+  <div class="faq">
+    <details><summary>入力した数字は送信される？</summary><p>されないよ。<br>計算はぜんぶ、<br>このスマホの中だけでしてるよ。</p></details>
+    <details><summary>費用のデータはどこから？</summary><p>幼稚園〜高校は、文部科学省<br>「令和5年度子供の学習費調査」、<br>大学と下宿の費用は、日本政策金融公庫<br>「令和3年度 教育費負担の実態調査結果」の<br>全国平均をもとにした目安だよ。<br>実際の金額は、学校・地域・進路で<br>大きく変わるよ。</p></details>
+    <details><summary>この結果どおりに準備すれば大丈夫？</summary><p>家庭の状況で結果は変わるから、<br>参考程度に使ってね。<br>投資は元本保証がなくて、<br>損をする可能性もあるよ。<br>最終判断は自分でしてね。</p></details>
+    <details><summary>何かの商品をすすめるツール？</summary><p>ちがうよ。<br>お金の計画の目安を知るためのもので、<br>特定の商品をすすめるものじゃないよ。</p></details>
+  </div>
+</section>
 
-</div>
+<footer><div class="in"><span>制作：ひかる｜ホームレス寸前から<br>2年で500万貯めたパパ（@hikaru_money__）</span><span>計算はすべて目安だよ</span></div></footer>
 
 <script>
+// もち型キャラ（viewBox 0 0 200 200）。丸い頭から下へわずかに広がるガムドロップ形（くびれなし・すそは丸く）
+const MOCHI_COLORS={
+  green:'#74c95a', teal:'#2ec4a6', mint:'#6fd39a', yellow:'#ffc94a', coral:'#ff8a65', lavender:'#b8a4ee', blue:'#5aa9f0', pink:'#f48fc0',
+};
+const MOCHI_BODY='M100 38C136 38 150 68 154 100C156 122 160 136 160 148C160 172 138 182 100 182C62 182 40 172 40 148C40 136 44 122 46 100C50 68 64 38 100 38Z';
+function mMix(hex,to,f){const n=parseInt(hex.slice(1),16);const a=[n>>16,(n>>8)&255,n&255];const b=to==='w'?[255,255,255]:[0,0,0];return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*f).toString(16).padStart(2,'0')).join('');}
+let mochiSeq=0;
+function mochiFace(o,ink){
+  const face=o.face||'normal', size=o.eyes||'s';
+  const E={s:[4.2,5.6,12],m:[6,8,13],l:[8,11,15]}[size];
+  const lx=({left:-4,right:4})[o.look]||0, ly=({up:-4,down:4})[o.look]||0;
+  const y=100+ly, x1=100-E[2]+lx, x2=100+E[2]+lx;
+  const w=E[0]*1.6;
+  const one=x=>{
+    if(face==='happy') return `<path d="M${x-w} ${y+2}Q${x} ${y-w*1.3} ${x+w} ${y+2}" stroke="${ink}" stroke-width="${size==='s'?3:4}" stroke-linecap="round" fill="none"/>`;
+    if(face==='sleepy') return `<path d="M${x-w} ${y}Q${x} ${y+w*.8} ${x+w} ${y}" stroke="${ink}" stroke-width="${size==='s'?3:4}" stroke-linecap="round" fill="none"/>`;
+    const k=face==='surprise'?1.25:1;
+    return `<ellipse cx="${x}" cy="${y}" rx="${E[0]*k}" ry="${E[1]*k}" fill="${ink}"/>`;
+  };
+  let mouth='';
+  if(o.mouth!==false){
+    const my=y+E[1]+7, mw=size==='l'?6:5;
+    mouth = face==='surprise'
+      ? `<ellipse cx="${100+lx}" cy="${my+1}" rx="3" ry="3.6" fill="${ink}"/>`
+      : `<path d="M${100+lx-mw} ${my}Q${100+lx} ${my+mw*1.1} ${100+lx+mw} ${my}" stroke="${ink}" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
+  }
+  return `<g class="eyes">${one(x1)}${one(x2)}</g>${mouth}`;
+}
+function mochi(o){
+  o=o||{}; const c=MOCHI_COLORS[o.color||'green']; const id='m'+(++mochiSeq);
+  const ink=mMix(c,'k',.72);
+  const soft=o.shade!=='flat';
+  const defs=soft?`<defs>
+<radialGradient id="${id}g" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="${mMix(c,'w',.38)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mMix(c,'k',.22)}"/></radialGradient>
+<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<radialGradient id="${id}h" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>`:'';
+  const fill=soft?`url(#${id}g)`:c;
+  const arms='';
+  const extra=soft?`<path d="${MOCHI_BODY}" fill="url(#${id}s)"/><ellipse cx="82" cy="58" rx="16" ry="10" fill="url(#${id}h)" transform="rotate(-28 82 58)"/>`:'';
+  const ground=o.ground===false?'':`<ellipse cx="100" cy="187" rx="${soft?62:58}" ry="7" fill="${mMix(c,'k',.5)}" opacity="${soft?.18:.14}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="mochi">${defs}${o.bg?`<rect width="200" height="200" fill="${o.bg}"/>`:''}${ground}<g class="body"><path d="${MOCHI_BODY}" fill="${fill}"/>${arms}${extra}${mochiFace(o,ink)}</g></svg>`;
+}
+const MOCHI={mochi,COLORS:MOCHI_COLORS};
+if(typeof module!=='undefined')module.exports=MOCHI;
+
+</script>
+<script>
+
 /* =========================================================
    教育費シミュレーター
    計算の考え方：
@@ -770,11 +683,11 @@ const UNIV = {
   private_rikei:  {shortLabel:'私立理系', fullLabel:'私立大学（理系）', perYear:183.2, entrance:88.8}
 };
 const STAGE_META = [
-  {key:'kindergarten', label:'未就学', start:3,  years:3, color:'#b5aea4'},
-  {key:'elementary',   label:'小学校', start:6,  years:6, color:'#9dbfb8'},
-  {key:'juniorhigh',   label:'中学校', start:12, years:3, color:'#6fa59d'},
-  {key:'highschool',   label:'高校',   start:15, years:3, color:'#4a7d76'},
-  {key:'university',   label:'大学',   start:18, years:4, color:'#b86b5b'}
+  {key:'kindergarten', label:'未就学', start:3,  years:3, color:'#f48fc0'},
+  {key:'elementary',   label:'小学校', start:6,  years:6, color:'#ffc94a'},
+  {key:'juniorhigh',   label:'中学校', start:12, years:3, color:'#74c95a'},
+  {key:'highschool',   label:'高校',   start:15, years:3, color:'#5aa9f0'},
+  {key:'university',   label:'大学',   start:18, years:4, color:'#b8a4ee'}
 ];
 // 下宿・一人暮らし：日本政策金融公庫調査より、仕送り額（生活費相当・年額）と開始時の一時費用（敷金・家財道具など）
 const GESHUKU_SHIOKURI_PER_YEAR = 95.8; // 自宅外通学者への仕送り額（年間平均）
@@ -883,7 +796,7 @@ document.getElementById('calcBtn').addEventListener('click', ()=>{
   const age = +document.getElementById('in-age').value || 0;
   const genzai = +document.getElementById('in-genzai').value || 0;
   if (age <= 0 || age > 21){
-    alert('お子さんの年齢を0〜21歳の範囲で入れてみてね！');
+    alert('子どもの年齢を、1〜21歳の範囲で入れてみてね。');
     return;
   }
   const stages = calcStageCosts(age, sel, geshuku === 1);
@@ -935,7 +848,7 @@ function renderTotal(){
     UNIV[s.university].shortLabel + '大学'
   ];
   if (lastCalc.geshuku === 1) parts.push('下宿あり');
-  document.getElementById('totalFormula').textContent = `（${parts.join('・')}の場合の目安）`;
+  document.getElementById('totalFormula').innerHTML = '（' + parts.map(p=>'<span class="nw">'+p+'</span>').join('・') + 'の場合の目安）';
 }
 
 function renderSave(){
@@ -965,8 +878,8 @@ function renderSave(){
 
   const diff = rows[0].pmt - rows[2].pmt;
   document.getElementById('saveDiff').innerHTML = diff > 0.05
-    ? `年5%で運用すると、貯金だけの場合より月<b>${diff.toFixed(1)}万円</b>軽くなる計算だよ。`
-    : `このケースはもう積立額が小さいから、運用してもあまり差が出ないよ。`;
+    ? `年5%で運用すると、<br>貯金だけの場合より<br>月<b>${diff.toFixed(1)}万円</b>軽くなる計算だよ。`
+    : `このケースはもう積立額が小さいから、<br>運用してもあまり差が出ないよ。`;
 
   const jidouteateBox = document.getElementById('jidouteateNote');
   const jidouteate = jidouteateRemaining(lastCalc.age);
@@ -1015,77 +928,24 @@ function renderRescue(){
     </div>`;
   document.getElementById('rescueBody').innerHTML = html;
 }
-</script>
 
-
-<script>
-/* 見えている段落だけで、生成りの白とベージュを交互に塗る（デザインのみ・計算には関係なし） */
-(function(){
-  var wrap = document.querySelector('.wrap');
-  function paint(){
-    var i = 0;
-    wrap.querySelectorAll(':scope > section').forEach(function(s){
-      if (s.classList.contains('hidden')) return;
-      var want = (i % 2 === 1);
-      if (s.classList.contains('band') !== want) s.classList.toggle('band', want);
-      i++;
-    });
-  }
-  paint();
-  new MutationObserver(paint).observe(wrap, {subtree:true, attributes:true, attributeFilter:['class']});
-})();
 </script>
 <script>
-/* スクロールで出てくる・合計のカウントアップ（ブログと同じ動き。表示だけで、計算には関係なし） */
+/* 見た目の仕掛け（計算には関係なし） */
 (function(){
-  if (!document.documentElement.classList.contains('motion')) return;
-  var wrap = document.querySelector('.wrap');
-  ['.split', '.chips', '#rescueBody'].forEach(function(q){
-    var el = document.querySelector(q); if (el) el.classList.add('stagger');
-  });
-  wrap.querySelectorAll(':scope > section > *').forEach(function(el){ el.classList.add('rv'); });
-
-  // 合計の数字：0から数え上がって、最後は計算結果そのものを表示
-  var total = document.getElementById('totalAmount'), mine = null, pending = null;
-  function countUp(target){
-    var to = parseFloat(target.replace(/,/g, '')), t0 = null;
-    if (!isFinite(to)) return;
-    function step(now){
-      if (total.textContent !== mine) return; // 途中で計算し直されたら止める
-      t0 = t0 || now;
-      var k = Math.min((now - t0) / 1400, 1);
-      mine = k < 1 ? Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('ja-JP') : target;
-      total.textContent = mine;
-      if (k < 1) requestAnimationFrame(step);
-    }
-    mine = '0'; total.textContent = mine;
-    requestAnimationFrame(step);
-  }
-  if (total) new MutationObserver(function(){
-    if (total.textContent === mine) return;
-    var area = total.closest('.rv');
-    if (area && area.classList.contains('in')) countUp(total.textContent);
-    else pending = total.textContent;
-  }).observe(total, {childList:true, characterData:true, subtree:true});
-
-  function show(el){
-    el.classList.add('in');
-    if (pending && el.contains(total)) { var t = pending; pending = null; countUp(t); }
-  }
-  var queued = false;
-  function sweep(){
-    queued = false;
-    var line = innerHeight * .88;
-    wrap.querySelectorAll('.rv:not(.in)').forEach(function(el){
-      if (el.offsetParent !== null && el.getBoundingClientRect().top < line) show(el);
-    });
-  }
-  // 描画が止まっている環境でも出てこない部分が残らないよう、少し遅れて必ず1回は確認する
-  function queue(){ if (!queued) { queued = true; requestAnimationFrame(sweep); setTimeout(function(){ if (queued) sweep(); }, 250); } }
-  addEventListener('scroll', queue, {passive:true});
-  addEventListener('resize', queue);
-  new MutationObserver(queue).observe(wrap, {subtree:true, attributes:true, attributeFilter:['class']});
-  sweep();
+  const B={eyes:'s',mouth:true,shade:'soft'}, NG={...B,ground:false};
+  const $=s=>document.querySelector(s);
+  $('#logo').innerHTML=mochi({...NG,color:'lavender'})+'TOP';
+  $('#heroAvatar').innerHTML=mochi({...B,color:'blue'});
+  $('#endAvatar').innerHTML=mochi({...B,color:'lavender',face:'happy'});
+  document.querySelectorAll('[data-m]').forEach(el=>{el.innerHTML=mochi({...NG,color:el.dataset.m,face:el.dataset.face||'normal',look:el.classList.contains('float-m')?'left':'none'});});
+  function hop(el){const s=el.querySelector('svg');if(!s)return;s.classList.remove('hop');void s.getBoundingClientRect();s.classList.add('hop');}
+  document.querySelectorAll('.avatar,.calc-m').forEach(el=>{el.addEventListener('click',()=>hop(el));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hop(el);}});});
+  const nav=$('#nav');const onS=()=>nav.classList.toggle('float',scrollY>40);addEventListener('scroll',onS,{passive:true});onS();
+  // 計算したら結果のまとまりを出す
+  const res=$('#result');
+  new MutationObserver(()=>{ if(!$('#stageSec').classList.contains('hidden')) res.classList.remove('hidden'); }).observe($('#stageSec'),{attributes:true,attributeFilter:['class']});
+  $('#calcBtn').addEventListener('click',()=>{const a=$('#in-age').value; if(+a>0&&+a<=21) res.classList.remove('hidden');},true);
 })();
 </script>
 </body>
